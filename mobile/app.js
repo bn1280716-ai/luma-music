@@ -532,7 +532,8 @@ function updateSettingsSummaries() {
   if (sLyrics) sLyrics.textContent = `${state.prefs.autoLyrics ? 'Đồng bộ' : 'Tắt'} · Cỡ ${szMap[state.prefs.lyricSize] || 'Vừa'}`;
   if (sBg) sBg.textContent = state.prefs.bgMode === 'black' ? 'Đen tuyền' : 'Đen xám';
   const n = state.likedMap.size;
-  if (sLikes) sLikes.textContent = `${n} bài yêu thích`;
+  const auth = JSON.parse(localStorage.getItem('luma_auth') || 'null');
+  if (sLikes) sLikes.textContent = auth ? `${auth.provider} · ${n} bài yêu thích` : `${n} bài yêu thích`;
   if (accLikes) accLikes.textContent = `${n} bài hát yêu thích đang lưu trên thiết bị`;
 }
 
@@ -679,6 +680,73 @@ function initSettings() {
   if (state.prefs.startTab && state.prefs.startTab !== 'home') {
     const t = document.querySelector(`.tab[data-tab="${state.prefs.startTab}"]`);
     if (t) t.click();
+  }
+
+  // Lucian #066 Account Sign-In Card interaction
+  const authCard = document.getElementById('u066-auth');
+  if (authCard) {
+    const its = [...authCard.querySelectorAll('.u066-it')];
+    const bs = its.map((it) => it.querySelector('.u066-b'));
+    const msg = authCard.querySelector('.u066-msg');
+    const back = authCard.querySelector('.u066-back');
+    const mail = authCard.querySelector('.u066-mail');
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let busy = false, timer = 0;
+
+    bs.forEach((b) => { b.dataset.l = b.querySelector('.u066-tx').innerHTML; });
+
+    const setConnected = (idx) => {
+      const b = bs[idx];
+      if (!b) return;
+      authCard.classList.add('is-pick', 'is-done');
+      its.forEach((it, k) => { if (k !== idx) { it.classList.add('gone'); it.querySelector('button').tabIndex = -1; } });
+      b.classList.remove('busy');
+      b.classList.add('ok');
+      b.querySelector('.u066-tx').innerHTML = `Đã kết nối ${b.dataset.p}<small>${b.dataset.a}</small>`;
+      msg.textContent = `Đã liên kết tài khoản ${b.dataset.p}`;
+      back.tabIndex = 0;
+      mail.tabIndex = -1;
+    };
+
+    const savedAuth = JSON.parse(localStorage.getItem('luma_auth') || 'null');
+    if (savedAuth) {
+      const idx = bs.findIndex((b) => b.dataset.p === savedAuth.provider);
+      if (idx >= 0) setConnected(idx);
+    }
+
+    bs.forEach((b, i) => {
+      b.addEventListener('click', () => {
+        if (busy || b.classList.contains('ok')) return;
+        busy = true;
+        authCard.classList.add('is-pick');
+        its.forEach((it, k) => { if (k !== i) { it.classList.add('gone'); it.querySelector('button').tabIndex = -1; } });
+        b.classList.add('busy');
+        b.setAttribute('aria-busy', 'true');
+        msg.textContent = `Đang mở ${b.dataset.p}…`;
+        mail.tabIndex = -1;
+        timer = setTimeout(() => {
+          busy = false;
+          b.removeAttribute('aria-busy');
+          setConnected(i);
+          localStorage.setItem('luma_auth', JSON.stringify({ provider: b.dataset.p, account: b.dataset.a }));
+          updateSettingsSummaries();
+        }, rm ? 250 : 1200);
+      });
+    });
+
+    back.addEventListener('click', () => {
+      clearTimeout(timer); busy = false;
+      localStorage.removeItem('luma_auth');
+      authCard.classList.remove('is-pick', 'is-done');
+      its.forEach((it, k) => { it.classList.remove('gone'); it.style.setProperty('--i', k); });
+      bs.forEach((b) => { b.classList.remove('busy', 'ok'); b.tabIndex = 0; b.querySelector('.u066-tx').innerHTML = b.dataset.l; });
+      mail.tabIndex = 0; back.tabIndex = -1; msg.textContent = '';
+      updateSettingsSummaries();
+    });
+
+    mail.addEventListener('click', () => {
+      msg.textContent = 'Nhập email sẽ khả dụng khi mở đồng bộ đám mây';
+    });
   }
 }
 

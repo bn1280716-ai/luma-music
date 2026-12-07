@@ -237,6 +237,75 @@ html, body {
 .set-row.set-col { flex-direction: column; align-items: stretch; gap: 10px; }
 .set-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
+/* Lucian #066 Animated Account Sign-in Card (Luma Dark adapted) */
+.u066 {
+  position: relative; width: 100%; min-height: 368px;
+  display: flex; flex-direction: column; padding: 24px 20px 20px;
+  border-radius: 26px; background: rgba(255, 255, 255, 0.045);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+}
+.u066 h3 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+.u066 > p { margin: 5px 0 18px; font-size: 13px; color: var(--dim); }
+.u066-list { display: flex; flex-direction: column; }
+.u066-it {
+  display: grid; grid-template-rows: 1fr; opacity: 1; margin-bottom: 10px;
+  transition: grid-template-rows .45s var(--ux-ease), opacity .3s, margin .45s var(--ux-ease);
+}
+.u066-it > div { min-height: 0; overflow: hidden; padding: 2px; }
+.u066-it.gone { grid-template-rows: 0fr; opacity: 0; margin-bottom: 0; transition-delay: calc(var(--i) * 40ms); }
+.u066-b {
+  position: relative; width: 100%; height: 52px; border: 0; border-radius: 15px;
+  display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  background: var(--bg); color: var(--fg); font-size: 14.5px; font-weight: 700;
+  text-align: left; cursor: pointer; box-shadow: var(--bd, none);
+  transition: transform .3s var(--ux-spring), height .45s var(--ux-ease), border-radius .45s;
+}
+.u066-b:active { transform: scale(.98); }
+.u066-ic { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+.u066-ic svg { width: 21px; height: 21px; }
+.u066-tx { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u066-tx small { display: block; font-size: 11.5px; font-weight: 600; opacity: .7; }
+.u066-st { width: 0; height: 22px; flex: none; position: relative; margin-left: -12px; transition: width .3s, margin .3s; }
+.u066-b.busy .u066-st, .u066-b.ok .u066-st { width: 22px; margin-left: 0; }
+.u066-st i {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2.5px solid currentColor; border-right-color: transparent;
+  opacity: 0; animation: u066-spin .7s linear infinite;
+}
+.u066-st svg {
+  position: absolute; inset: 0; width: 22px; height: 22px;
+  fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.u066-st path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .4s var(--ux-ease); }
+.u066-b.busy .u066-st i { opacity: 1; }
+.u066-b.ok .u066-st path { stroke-dashoffset: 0; }
+.u066-b.ok { height: 70px; border-radius: 19px; }
+@keyframes u066-spin { to { transform: rotate(360deg); } }
+.u066-or {
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 12px;
+  font-size: 12px; font-weight: 700; color: var(--dim); transition: opacity .3s;
+}
+.u066-or::before, .u066-or::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.12); }
+.u066-mail {
+  height: 48px; border: 0; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); color: var(--text);
+  font-size: 14px; font-weight: 700; transition: opacity .3s, transform .3s var(--ux-spring);
+}
+.u066.is-pick .u066-or, .u066.is-pick .u066-mail { opacity: 0; pointer-events: none; }
+.u066-back {
+  position: absolute; left: 20px; right: 20px; bottom: 20px; height: 46px;
+  border: 0; border-radius: 14px; background: none; cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); color: var(--dim);
+  font-size: 14px; font-weight: 700; opacity: 0; transform: translateY(12px); pointer-events: none;
+  transition: opacity .3s, transform .4s var(--ux-spring);
+}
+.u066.is-done .u066-back { opacity: 1; transform: none; pointer-events: auto; }
+.u066-msg:empty { min-height: 0; margin: 0; }
+.u066-msg { margin: 2px 0 4px; font-size: 13px; font-weight: 600; color: var(--dim); text-align: center; min-height: 20px; }
+
 .np-lyrics.sz-sm .l-line { font-size: 1.08rem; }
 .np-lyrics.sz-md .l-line { font-size: 1.35rem; }
 .np-lyrics.sz-lg .l-line { font-size: 1.68rem; }
