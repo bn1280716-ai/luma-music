@@ -455,14 +455,19 @@ html, body {
 
 /* Now Playing Full-Screen Sheet (Luma Desktop Ambient + Split-Pane) */
 .np-sheet {
-  position: absolute; inset: 0; z-index: 30; overflow: hidden;
+  position: fixed; inset: 0; z-index: 40; overflow: hidden;
   padding: calc(16px + var(--safe-t)) 22px calc(22px + var(--safe-b));
   background: #101116;
   display: flex; flex-direction: column;
   transform: translateY(100%);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden; pointer-events: none;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.34s;
 }
-.np-sheet.open { transform: translateY(0); }
+.np-sheet.open {
+  transform: translateY(0);
+  visibility: visible; pointer-events: auto;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
 .np-bg {
   position: absolute; inset: -40px; z-index: 0;
   background-size: cover; background-position: center;
