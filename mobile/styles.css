@@ -481,9 +481,11 @@ html, body {
 .np-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .np-left { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
 .np-right { flex: 1; min-height: 0; display: none; overflow: hidden; }
-.np-sheet.mode-side .np-stage { display: none; }
 .np-sheet.mode-side .np-left { flex: 0 0 auto; }
-.np-sheet.mode-side .np-right { display: flex; flex-direction: column; margin-bottom: 12px; }
+.np-sheet.mode-side .np-stage { justify-content: flex-start; margin: 2px 0 8px; flex: 0 0 auto; }
+.np-sheet.mode-side .np-cover-wrap { width: 56px; }
+.np-sheet.mode-side .np-cover { border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+.np-sheet.mode-side .np-right { display: flex; flex-direction: column; margin-bottom: 8px; }
 .np-mode-tabs {
   display: flex; gap: 4px; padding: 4px; border-radius: 999px;
   background: rgba(255,255,255,0.008);
@@ -618,15 +620,34 @@ html, body {
   .seg-ctrl button { padding: 5px 8px; font-size: 0.72rem; }
 }
 
+/* Responsive: Side-by-Side Now Playing (Cover left + Lyrics right) on >= 560px & Landscape */
+@media (min-width: 560px) {
+  .np-sheet { padding: 20px 28px 24px; }
+  .np-top { max-width: 1060px; width: 100%; margin: 0 auto 14px; }
+  #mode-art { display: none; }
+  .np-layout {
+    display: grid; grid-template-columns: minmax(210px, 400px) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 48px); align-items: center;
+    max-width: 1060px; width: 100%; margin: 0 auto;
+  }
+  .np-sheet.mode-side .np-stage { display: flex; justify-content: center; margin: 12px 0; flex: 1; }
+  .np-sheet.mode-side .np-cover-wrap { width: min(36dvh, 340px); }
+  .np-sheet.mode-side .np-cover { border-radius: 26px; box-shadow: 0 28px 70px rgba(0,0,0,0.65); }
+  .np-left { justify-content: center; gap: 12px; }
+  .np-right { display: flex !important; flex-direction: column; height: min(74dvh, 580px); margin: 0 !important; }
+  .np-cover-wrap { width: min(36dvh, 340px); }
+}
+
 /* Responsive: Landscape Phones */
 @media (max-height: 500px) and (orientation: landscape) {
-  .np-sheet { padding: 10px 24px 12px; }
-  .np-stage { margin: 6px 0; }
-  .np-cover-wrap { width: min(36dvh, 160px); }
+  .np-sheet { padding: 10px 22px 12px; }
+  .np-stage { margin: 4px 0; }
+  .np-cover-wrap, .np-sheet.mode-side .np-cover-wrap { width: min(38dvh, 170px); }
+  .np-right { height: 74dvh; }
   .np-meta { margin-bottom: 4px; }
   .np-meta strong { font-size: 1rem; }
-  .np-controls { margin-top: 6px; gap: 24px; }
-  .ctrl-play { width: 52px; height: 52px; }
+  .np-controls { margin-top: 4px; gap: 16px; }
+  .ctrl-play { width: 50px; height: 50px; }
 }
 
 /* Responsive: Tablets & iPads (>= 768px) — Adaptive Left Rail Navbar */
@@ -677,16 +698,7 @@ html, body {
     z-index: 25;
   }
   .np-sheet { padding: 24px 44px 32px; }
-  .np-top { max-width: 1060px; width: 100%; margin: 0 auto 18px; }
-  #mode-art { display: none; }
-  .np-layout {
-    display: grid; grid-template-columns: minmax(290px, 420px) minmax(0, 1fr);
-    gap: 44px; align-items: center; max-width: 1060px; width: 100%; margin: 0 auto;
-  }
-  .np-sheet.mode-side .np-stage { display: flex; }
-  .np-left { justify-content: center; gap: 14px; }
-  .np-right { display: flex !important; flex-direction: column; height: min(74dvh, 580px); margin: 0 !important; }
-  .np-cover-wrap { width: min(38dvh, 360px); }
+  .np-cover-wrap, .np-sheet.mode-side .np-cover-wrap { width: min(40dvh, 360px); }
 }
 
 /* Responsive: Desktop & Wide Screens (>= 1080px) — Full Luma Desktop Sidebar */

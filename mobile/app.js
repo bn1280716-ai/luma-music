@@ -313,7 +313,7 @@ function updateModeUI() {
   document.getElementById('np-lyrics').hidden = isQueue;
   document.getElementById('np-queue').hidden = !isQueue;
   document.getElementById('mode-art').classList.toggle('active', isArt);
-  document.getElementById('mode-lyrics').classList.toggle('active', isLyrics || (isArt && window.innerWidth >= 680));
+  document.getElementById('mode-lyrics').classList.toggle('active', isLyrics || (isArt && window.innerWidth >= 560));
   document.getElementById('mode-queue').classList.toggle('active', isQueue);
 }
 
