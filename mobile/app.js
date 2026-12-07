@@ -176,7 +176,11 @@ function applyTheme(id) {
 function applyIcon(id) {
   state.icon = id;
   localStorage.setItem('luma_icon', id);
-  document.getElementById('app-icon-img').src = `assets/icons/${id}.png`;
+  const src = `assets/icons/${id}.png`;
+  const topIc = document.getElementById('app-icon-img');
+  const railIc = document.getElementById('rail-icon-img');
+  if (topIc) topIc.src = src;
+  if (railIc) railIc.src = src;
   document.querySelectorAll('.ic-cell').forEach((el) => el.classList.toggle('active', el.dataset.id === id));
 }
 
@@ -607,21 +611,41 @@ function runSearchQuery(q) {
 
 async function fetchSuggestions(q) {
   try {
-    const res = await fetch(`https://api.piped.private.coffee/suggestions?query=${encodeURIComponent(q)}`);
-    if (!res.ok) return;
-    const list = await res.json();
-    if (!Array.isArray(list) || !list.length || searchInput.value.trim() !== q) {
-      suggestBox.hidden = true;
-      return;
+    const [sugRes, songs] = await Promise.all([
+      fetch(`https://api.piped.private.coffee/suggestions?query=${encodeURIComponent(q)}`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetchLiveTracks(q, 4),
+    ]);
+    if (searchInput.value.trim() !== q) return;
+    const kw = Array.isArray(sugRes) ? sugRes.slice(0, 4) : [];
+    if (!kw.length && !songs.length) { suggestBox.hidden = true; return; }
+    let html = '';
+    if (kw.length) {
+      html += kw.map((s) => `
+        <button type="button" class="sug-row" data-q="${String(s).replace(/"/g, '&quot;')}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>${s}</span>
+        </button>`).join('');
     }
-    suggestBox.innerHTML = list.slice(0, 6).map((s) => `
-      <button type="button" class="sug-row" data-q="${String(s).replace(/"/g, '&quot;')}">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span>${s}</span>
-      </button>`).join('');
+    if (songs.length) {
+      html += '<div class="sug-sec">BÀI HÁT GỢI Ý</div>';
+      html += songs.map((tr, i) => `
+        <button type="button" class="sug-song" data-i="${i}">
+          <div class="sug-art"><img src="${tr.thumb}" alt="" /></div>
+          <div class="sug-meta"><strong>${tr.title}</strong><span>${tr.artist}</span></div>
+          <span class="sug-dur">${tr.dur || ''}</span>
+        </button>`).join('');
+    }
+    suggestBox.innerHTML = html;
     suggestBox.hidden = false;
     suggestBox.querySelectorAll('.sug-row').forEach((row) =>
       row.addEventListener('click', () => runSearchQuery(row.dataset.q))
+    );
+    suggestBox.querySelectorAll('.sug-song').forEach((row) =>
+      row.addEventListener('click', () => {
+        suggestBox.hidden = true;
+        addSearchHistory(q);
+        playFromQueue(songs, +row.dataset.i, true);
+      })
     );
   } catch {
     suggestBox.hidden = true;
