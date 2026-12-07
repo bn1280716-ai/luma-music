@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luma — Trình nghe nhạc &amp; Karaoke cho Windows</title>
+  <meta name="description" content="Nghe YouTube Music, Karaoke chữ chạy thời gian thực, 44 giao diện độc quyền, Mini Player nổi và Discord Rich Presence. Nhẹ, mượt và tối ưu riêng cho Windows." />
+  <link rel="icon" type="image/png" href="assets/icons/luma-cassette.png" />
+
+  <!-- Fontshare (Clash Display + Satoshi) + Vietnamese-optimized sans & mono -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ThreeUI-inspired Real-Time WebGL Aurora Shader + fallback ambient -->
+  <div class="ambient" aria-hidden="true">
+    <canvas id="shader-bg"></canvas>
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Floating Glass Header -->
+  <header class="nav-wrap">
+    <nav class="nav">
+      <a class="brand" href="#top" aria-label="Luma">
+        <img id="nav-icon" src="assets/icons/luma-cassette.png" alt="Luma Icon" width="28" height="28" />
+        <span>Luma</span>
+        <span class="ver-pill">v1.0</span>
+      </a>
+      <div class="nav-links">
+        <a href="#reel">Video</a>
+        <a href="#features">Tính năng</a>
+        <a href="#themes">44 Giao diện</a>
+        <a href="#customize">Biểu tượng & RPC</a>
+        <a href="#download">Tải xuống</a>
+      </div>
+      <a class="nav-cta" href="#download">
+        <span>Tải cho Windows</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO: MotionSites 3D Cinematic Stage + CTA Gallery Hero Block -->
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <div class="eyebrow">
+          <span class="dot-live"></span>
+          <span>SIÊU NHẸ · MƯỢT MÀ · WINDOWS 10 &amp; 11</span>
+        </div>
+        <h1>
+          Nghe nhạc đúng nghĩa.<br />
+          <span class="gradient-text">Nhẹ, mượt và đậm chất riêng.</span>
+        </h1>
+        <p class="hero-sub">
+          Trình nghe YouTube Music &amp; Karaoke lời chạy từng từ tối ưu riêng cho Windows.
+          Khởi động tức thì, 44 giao diện cao cấp, Mini Player nổi trên mọi cửa sổ và Discord Rich Presence hiện lời trực tiếp.
+        </p>
+
+        <!-- High-craft CTA Gallery Action Group -->
+        <div class="cta-row">
+          <a class="btn-primary magnetic" id="hero-download-btn" href="https://github.com/bn1280716-ai/luma-music/releases/latest/download/Luma-Setup.exe" download="Luma-Setup.exe">
+            <span class="btn-sheen"></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.55 10.35 4.5v7.05H3V5.55zm0 12.9 7.35 1.05v-7.05H3v6zm8.25 1.18L21 21v-8.55h-9.75v7.18zm0-15.26v7.18H21V3l-9.75 1.37z"/></svg>
+            <span class="btn-label">
+              <strong>Tải Luma cho Windows</strong>
+              <small>Luma-Setup.exe · 50.8 MB · Miễn phí</small>
+            </span>
+          </a>
+          <a class="btn-secondary" href="mobile/index.html">
+            <span>Bản Mobile (iOS &amp; Android)</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div><span class="mono">50.8 MB</span><label>Bộ cài gọn nhẹ</label></div>
+          <span class="sep"></span>
+          <div><span class="mono">44</span><label>Giao diện độc quyền</label></div>
+          <span class="sep"></span>
+          <div><span class="mono">7</span><label>Biểu tượng tùy chọn</label></div>
+          <span class="sep"></span>
+          <div><span class="mono">0</span><label>Quảng cáo làm phiền</label></div>
+        </div>
+      </div>
+
+      <!-- 3D Perspective Interactive Showcase -->
+      <div class="stage-wrap reveal" id="hero-stage">
+        <div class="stage-3d" id="stage-3d">
+          <div class="window-frame">
+            <div class="window-glare" id="window-glare"></div>
+            <img
+              id="stage-img"
+              src="assets/screenshots/now-playing-1600.webp"
+              alt="Giao diện thực tế của Luma trên Windows"
+              draggable="false"
+            />
+          </div>
+
+          <!-- Floating 3D Mini Player with Live Karaoke Lyrics -->
+          <div class="mini-float" id="mini-float" aria-label="Luma Mini Player Preview">
+            <div class="mini-top">
+              <div class="mini-art">
+                <img src="assets/screenshots/cover-birds.png" alt="Cover" />
+              </div>
+              <div class="mini-meta">
+                <strong id="mini-title">BIRDS OF A FEATHER</strong>
+                <span id="mini-artist">Billie Eilish</span>
+              </div>
+              <div class="mini-controls">
+                <button class="m-btn like-btn active" id="mini-like" title="Yêu thích" aria-label="Yêu thích">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                </button>
+                <button class="m-btn" id="mini-prev" title="Bài trước" aria-label="Bài trước">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                </button>
+                <button class="m-btn play-btn" id="mini-play" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button class="m-btn" id="mini-next" title="Bài tiếp" aria-label="Bài tiếp">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="mini-lyrics-tray">
+              <div class="mini-lyrics-line" id="mini-lyrics-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Switcher Pill under 3D Stage -->
+        <div class="theme-dock" id="hero-theme-dock" role="tablist" aria-label="Chọn giao diện xem trước">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CINEMATIC VIDEO SHOWCASE -->
+    <section class="section reel-section" id="reel">
+      <div class="section-head reveal">
+        <span class="tag">VIDEO GIỚI THIỆU</span>
+        <h2>Trải nghiệm Luma trong 12 giây.</h2>
+        <p>Từ giao diện chính siêu nhẹ, Karaoke đồng bộ từng từ cho đến Mini Player nổi trên Windows 11.</p>
+      </div>
+
+      <div class="reel-frame reveal">
+        <video
+          id="showcase-video"
+          src="assets/video/luma-showcase.mp4"
+          poster="assets/screenshots/now-playing-1600.webp"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+        ></video>
+        <div class="reel-controls">
+          <button class="reel-btn" id="reel-play" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng video">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+          <button class="reel-btn" id="reel-mute" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+            <span id="reel-mute-label">Bật tiếng</span>
+          </button>
+          <button class="reel-btn" id="reel-fs" title="Toàn màn hình" aria-label="Xem toàn màn hình">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO FEATURES: 60fps.design spotlight cards -->
+    <section class="section" id="features">
+      <div class="section-head reveal">
+        <span class="tag">TÍNH NĂNG CỐT LÕI</span>
+        <h2>Mọi chi tiết đều làm cho cảm giác nghe nhạc tốt hơn.</h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card span-2 reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Siêu nhẹ — Tạm biệt ứng dụng ngốn RAM</h3>
+          <p>
+            Không chạy nền nặng nề như các ứng dụng bọc web thông thường. Luma tối ưu trực tiếp cho Windows với tăng tốc phần cứng, mở trong tích tắc và giữ mức chiếm RAM cực thấp ngay cả khi bật lời bài hát cả ngày.
+          </p>
+          <div class="bento-media wide">
+            <img src="assets/screenshots/home-tall-1440.webp" alt="Màn hình chính thực tế của Luma" loading="lazy" />
+          </div>
+          <div class="perf-bars">
+            <div class="bar-row">
+              <span>Luma Music</span>
+              <div class="bar-track"><div class="bar-fill luma" style="width: 24%"></div></div>
+              <span class="mono">~65 MB</span>
+            </div>
+            <div class="bar-row">
+              <span>Ứng dụng nghe nhạc thông thường</span>
+              <div class="bar-track"><div class="bar-fill other" style="width: 88%"></div></div>
+              <span class="mono">~420 MB</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12"/><path d="M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5"/><circle cx="16" cy="7" r="5"/></svg>
+          </div>
+          <h3>Karaoke đồng bộ từng từ</h3>
+          <p>
+            Hiển thị lời bài hát mượt mà như Apple Music trong màn Now Playing lẫn Mini Player, tự động chọn nguồn lời khớp nhịp chuẩn nhất.
+          </p>
+          <div class="bento-media">
+            <img src="assets/screenshots/burn-1600.webp" alt="Karaoke lời chạy từng từ trên Luma" loading="lazy" />
+          </div>
+        </article>
+
+        <article class="bento-card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1.5" fill="currentColor" fill-opacity="0.18"/></svg>
+          </div>
+          <h3>Mini Player nổi gọn gàng</h3>
+          <p>
+            Ghim nổi trên mọi ứng dụng khi làm việc hay chơi game. Bo góc mượt trên Windows 11, kéo thả tự do, cuộn chuột chỉnh âm lượng.
+          </p>
+          <div class="bento-media">
+            <img src="assets/screenshots/mini-real.jpg" alt="Mini Player Luma chạy thực tế trên Windows 11" loading="lazy" />
+          </div>
+        </article>
+
+        <article class="bento-card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <h3>Nhập nhạc từ Spotify &amp; YouTube</h3>
+          <p>
+            Dán trực tiếp link playlist hoặc bài hát Spotify / YouTube để chuyển sang Luma nhanh gọn trong một cửa sổ duy nhất.
+          </p>
+          <div class="bento-media">
+            <img src="assets/screenshots/transfer-1105.webp" alt="Màn hình nhập playlist từ Spotify trên Luma" loading="lazy" />
+          </div>
+        </article>
+
+        <article class="bento-card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </div>
+          <h3>Tự động cập nhật trong app</h3>
+          <p>
+            Thông báo nổi gọn trên thanh trên cùng khi có bản mới — bấm <strong>Cài đặt</strong> một lần để lên đời ngay lập tức.
+          </p>
+          <div class="bento-media">
+            <img src="assets/screenshots/apple-music-v3-1600.webp" alt="Giao diện phát nhạc thực tế của Luma" loading="lazy" />
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- THEME GALLERY: Real HD screenshots -->
+    <section class="section" id="themes">
+      <div class="section-head reveal">
+        <span class="tag">44 GIAO DIỆN</span>
+        <h2>Một trình phát nhạc. Vô vàn bầu không khí.</h2>
+        <p>Từ phòng đĩa than ấm áp, rạp chiếu phim tối giản cho đến thủy tinh mờ Cyber — chuyển đổi chỉ với một cú click.</p>
+      </div>
+
+      <div class="theme-grid" id="theme-gallery">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CUSTOMIZATION: 7 Custom App Icons + Live Discord RPC -->
+    <section class="section" id="customize">
+      <div class="custom-split">
+        <div class="custom-left reveal">
+          <span class="tag">CÁ NHÂN HÓA ĐỘC QUYỀN</span>
+          <h2>7 biểu tượng riêng &amp; Discord RPC hiện lời trực tiếp.</h2>
+          <p>
+            Thay đổi biểu tượng ứng dụng ngay trên thanh Taskbar Windows và huy hiệu hiển thị trên hồ sơ Discord của bạn. Nhấn thử vào các biểu tượng bên dưới:
+          </p>
+
+          <div class="icon-dock" id="icon-dock" role="radiogroup" aria-label="Chọn biểu tượng Luma">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <div class="custom-right reveal">
+          <!-- Live Discord Rich Presence Preview Card -->
+          <div class="discord-card">
+            <div class="dc-header">
+              <span>ĐANG NGHE TRÊN LUMA</span>
+              <span class="dc-live">● LIVE LYRICS</span>
+            </div>
+            <div class="dc-body">
+              <div class="dc-art-wrap">
+                <img class="dc-cover" src="assets/screenshots/cover-birds.png" alt="Album Cover" />
+                <img class="dc-badge" id="dc-badge" src="assets/icons/luma-cassette.png" alt="Luma Badge" />
+              </div>
+              <div class="dc-info">
+                <strong>BIRDS OF A FEATHER</strong>
+                <span class="dc-artist">Billie Eilish · HIT ME HARD AND SOFT</span>
+                <span class="dc-lyric" id="dc-lyric">♪ I want you to stay, 'til I'm in the grave ♪</span>
+                <div class="dc-progress">
+                  <span class="mono">01:42</span>
+                  <div class="dc-bar"><div class="dc-bar-fill" id="dc-bar-fill"></div></div>
+                  <span class="mono">03:58</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="dc-caption">Huy hiệu góc dưới bìa đĩa tự động đổi theo biểu tượng bạn chọn (<span id="selected-icon-name" class="mono">Retro Cassette</span>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD CTA GALLERY SECTION -->
+    <section class="section download-section" id="download">
+      <div class="download-shell reveal">
+        <div class="download-head">
+          <span class="tag">TẢI XUỐNG MIỄN PHÍ</span>
+          <h2>Sẵn sàng nâng cấp trải nghiệm nghe nhạc?</h2>
+          <p>Bộ cài Windows tự động, gọn nhẹ, tạo sẵn lối tắt Desktop &amp; Start Menu và không cần quyền Admin.</p>
+        </div>
+
+        <div class="download-cards single">
+          <!-- Primary Installer Card -->
+          <div class="dl-card featured">
+            <div class="dl-top">
+              <div>
+                <span class="dl-badge">WINDOWS 10 &amp; 11 · 64-BIT</span>
+                <h3>Bộ cài Luma</h3>
+                <p class="dl-file mono">Luma-Setup.exe · 50.80 MB</p>
+              </div>
+              <img src="assets/icons/luma-cassette.png" alt="Luma Setup" width="44" height="44" />
+            </div>
+            <ul class="dl-list">
+              <li>Tự động cài đặt gọn gàng vào <code>%LOCALAPPDATA%\Programs\Luma</code></li>
+              <li>Tạo lối tắt ngoài Desktop &amp; Start Menu, không cần quyền Admin</li>
+              <li>Đầy đủ 44 giao diện, 7 icon, Mini Player nổi &amp; Discord RPC</li>
+              <li>Hỗ trợ cập nhật phiên bản mới trực tiếp trong ứng dụng</li>
+            </ul>
+            <a class="btn-primary full" id="card-installer-btn" href="https://github.com/bn1280716-ai/luma-music/releases/latest/download/Luma-Setup.exe" download="Luma-Setup.exe">
+              <span class="btn-sheen"></span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Tải Luma-Setup.exe (50.8 MB)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="smartscreen-note" role="note">
+          <div class="ss-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="ss-body">
+            <strong>Lưu ý về Windows SmartScreen (chưa có chứng chỉ ký số Windows)</strong>
+            <p>
+              Luma là dự án độc lập miễn phí nên hiện chưa đăng ký chứng chỉ ký số trả phí của Microsoft. Khi mở lần đầu, nếu Windows hiện cảnh báo <em>“Windows protected your PC”</em>, hãy bấm <strong>More info</strong> (Thông tin thêm) → <strong>Run anyway</strong> (Vẫn chạy) để tiếp tục cài đặt.
+            </p>
+          </div>
+        </div>
+
+        <div class="sys-req mono">
+          <span>Yêu cầu hệ thống: Windows 10 / 11 (64-bit)</span>
+          <span>·</span>
+          <span>Phiên bản: v1.0.0</span>
+          <span>·</span>
+          <span>Miễn phí cho Windows 64-bit</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER DESIGN: Editorial Multi-Column + Oversized Architectural Wordmark -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="assets/icons/luma-cassette.png" alt="Luma" width="26" height="26" />
+          <span>Luma</span>
+        </div>
+        <p>Trình nghe YouTube Music &amp; Karaoke dành cho Windows. Thiết kế tỉ mỉ cho từng khoảnh khắc nghe nhạc.</p>
+        <div class="status-pill">
+          <span class="dot-live"></span>
+          <span>Bản phát hành ổn định v1.0.0</span>
+        </div>
+      </div>
+
+      <div class="footer-cols">
+        <div>
+          <h4>Sản phẩm</h4>
+          <a href="#features">Tính năng nổi bật</a>
+          <a href="#themes">44 Giao diện</a>
+          <a href="#customize">Biểu tượng &amp; Discord RPC</a>
+          <a href="#download">Tải cho Windows</a>
+        </div>
+        <div>
+          <h4>Tải xuống</h4>
+          <a href="https://github.com/bn1280716-ai/luma-music/releases/latest/download/Luma-Setup.exe" download="Luma-Setup.exe">Bộ cài Windows (Luma-Setup.exe)</a>
+          <a href="mobile/index.html">Luma Mobile (iOS &amp; Android)</a>
+          <a href="#download">Lưu ý SmartScreen</a>
+        </div>
+        <div>
+          <h4>Thông tin</h4>
+          <a href="https://github.com/bn1280716-ai/luma-music" target="_blank" rel="noopener">GitHub Releases</a>
+          <a href="#top">Lên đầu trang</a>
+          <span class="muted-link">Windows 10 &amp; 11 · 64-bit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Luma Music. All rights reserved.</span>
+      <span class="mono">MADE FOR WINDOWS</span>
+    </div>
+
+    <div class="footer-watermark" aria-hidden="true">LUMA</div>
+  </footer>
+
+  <!-- Toast notification for download feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
