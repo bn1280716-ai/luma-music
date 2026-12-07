@@ -31,6 +31,26 @@ const DEMO_TRACKS = [
   },
 ];
 
+const MOOD_QUERIES = {
+  vpop: { label: 'V-Pop Thịnh Hành', q: 'nhạc vpop thịnh hành official mv' },
+  chill: { label: 'Thư giãn & Lofi', q: 'nhạc chill lofi việt nam' },
+  focus: { label: 'Tập trung học & làm việc', q: 'lofi hip hop study beats' },
+  night: { label: 'Đêm khuya', q: 'nhạc ballad buồn đêm khuya việt nam' },
+  energy: { label: 'Năng lượng', q: 'nhạc remix sôi động workout' },
+  usuk: { label: 'US-UK Hits', q: 'us uk pop hits official music video' },
+};
+
+const HOME_GENRES = [
+  { id: 'vpop', name: 'V-Pop Thịnh Hành', sub: 'Sơn Tùng, Wren, tlinh…', color: '#ff3b6b', q: 'nhạc vpop hot nhất official mv' },
+  { id: 'chill', name: 'Lofi & Thư Giãn', sub: 'Nhẹ nhàng, dễ ngủ', color: '#38bdf8', q: 'nhạc lofi chill việt nam' },
+  { id: 'night', name: 'Ballad Đêm Khuya', sub: 'Vũ., Chillies, Hà Anh Tuấn', color: '#a855f7', q: 'nhạc ballad việt nam hay nhất' },
+  { id: 'rap', name: 'Rap Việt', sub: 'Đen, Binz, HIEUTHUHAI', color: '#f59e0b', q: 'rap việt official mv' },
+  { id: 'indie', name: 'Indie Việt', sub: 'Ngọt, Cá Hồi Hoang, Da LAB', color: '#10b981', q: 'indie việt nam hay nhất' },
+  { id: 'usuk', name: 'US-UK Hits', sub: 'Top bảng xếp hạng quốc tế', color: '#ec4899', q: 'top pop songs official video' },
+];
+const moodCache = new Map();
+let recentTracks = JSON.parse(localStorage.getItem('luma_recent_tracks') || '[]');
+
 const audio = document.getElementById('audio');
 let ytPlayer = null;
 let ytReady = Boolean(window.YT && window.YT.Player);
@@ -198,6 +218,7 @@ function playFromQueue(queue, idx, openSheet = false) {
   state.queue = queue;
   state.idx = (idx + queue.length) % queue.length;
   const tr = currentTrack();
+  recordRecent(tr);
 
   if (tr.ytId) {
     audio.pause();
@@ -381,12 +402,108 @@ document.querySelectorAll('.tab').forEach((tab, idx) => {
   });
 });
 
+function recordRecent(tr) {
+  if (!tr || !tr.id) return;
+  recentTracks = [tr, ...recentTracks.filter((x) => x.id !== tr.id)].slice(0, 10);
+  localStorage.setItem('luma_recent_tracks', JSON.stringify(recentTracks));
+  renderRecentShelf();
+}
+
+function renderRecentShelf() {
+  const shelf = document.getElementById('recent-shelf');
+  const box = document.getElementById('recent-cards');
+  if (!shelf || !box) return;
+  shelf.hidden = recentTracks.length === 0;
+  if (!recentTracks.length) return;
+  box.innerHTML = recentTracks.map((tr, i) => `
+    <button type="button" class="recent-card" data-i="${i}">
+      <div class="recent-art"><img src="${tr.thumb || ''}" alt="" loading="lazy" /></div>
+      <strong>${tr.title}</strong>
+      <span>${tr.artist}</span>
+    </button>`).join('');
+  box.querySelectorAll('.recent-card').forEach((c) =>
+    c.addEventListener('click', () => playFromQueue(recentTracks, +c.dataset.i, true))
+  );
+}
+
+async function loadHomeCategory(key, label, query) {
+  const titleEl = document.getElementById('quick-title');
+  const statusEl = document.getElementById('quick-status');
+  if (key === 'all') {
+    titleEl.textContent = 'Phát nhanh';
+    statusEl.textContent = '';
+    renderTrackList('quick-list', DEMO_TRACKS);
+    return;
+  }
+  titleEl.textContent = label;
+  if (moodCache.has(key)) {
+    statusEl.textContent = `${moodCache.get(key).length} bài`;
+    renderTrackList('quick-list', moodCache.get(key));
+    return;
+  }
+  statusEl.textContent = 'Đang tải...';
+  try {
+    const res = await fetch(`https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=videos`);
+    if (!res.ok) throw new Error('fetch');
+    const data = await res.json();
+    const items = (data.items || [])
+      .filter((it) => it.url && it.url.includes('v='))
+      .slice(0, 8)
+      .map((it) => {
+        const ytId = it.url.split('v=')[1].split('&')[0];
+        return {
+          id: `yt-${ytId}`,
+          ytId,
+          title: it.title || 'YouTube Track',
+          artist: (it.uploaderName || 'YouTube Music').replace(/ - Topic$/i, ''),
+          dur: it.duration > 0 ? fmt(it.duration) : '',
+          thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+          lyrics: null,
+        };
+      });
+    if (items.length) {
+      moodCache.set(key, items);
+      statusEl.textContent = `${items.length} bài`;
+      renderTrackList('quick-list', items);
+      return;
+    }
+  } catch {}
+  statusEl.textContent = 'Gợi ý cục bộ';
+  const fallback = DEMO_TRACKS.filter((t) => t.mood === key);
+  renderTrackList('quick-list', fallback.length ? fallback : DEMO_TRACKS);
+}
+
+function renderGenreGrid() {
+  const el = document.getElementById('genre-grid');
+  if (!el) return;
+  el.innerHTML = HOME_GENRES.map((g) => `
+    <button type="button" class="genre-card" data-id="${g.id}" style="--gc:${g.color}">
+      <strong>${g.name}</strong>
+      <span>${g.sub}</span>
+    </button>`).join('');
+  el.querySelectorAll('.genre-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      const g = HOME_GENRES.find((x) => x.id === card.dataset.id);
+      if (!g) return;
+      document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.mood === g.id));
+      loadHomeCategory(g.id, g.name, g.q);
+      document.querySelector('.views').scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
 document.getElementById('mood-row').addEventListener('click', (e) => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
   document.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
   chip.classList.add('active');
-  renderAllLists(chip.dataset.mood);
+  const m = chip.dataset.mood;
+  if (m === 'all') {
+    loadHomeCategory('all', 'Phát nhanh', '');
+  } else {
+    const info = MOOD_QUERIES[m] || { label: chip.textContent, q: chip.textContent };
+    loadHomeCategory(m, info.label, info.q);
+  }
 });
 
 // Search Form & Link paste
@@ -754,6 +871,8 @@ function initSettings() {
 applyTheme(state.theme);
 applyIcon(state.icon);
 renderPickers();
+renderGenreGrid();
+renderRecentShelf();
 initSettings();
 syncTrackUI(DEMO_TRACKS[0]);
 fetchSyncedLyrics(DEMO_TRACKS[0]);

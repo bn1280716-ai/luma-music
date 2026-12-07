@@ -35,14 +35,27 @@
       <section class="view active" id="view-home">
         <div class="mood-row" id="mood-row">
           <button class="chip active" data-mood="all">Tất cả</button>
+          <button class="chip" data-mood="vpop">V-Pop</button>
           <button class="chip" data-mood="chill">Thư giãn</button>
           <button class="chip" data-mood="focus">Tập trung</button>
           <button class="chip" data-mood="night">Đêm khuya</button>
           <button class="chip" data-mood="energy">Năng lượng</button>
+          <button class="chip" data-mood="usuk">US-UK</button>
         </div>
 
-        <h2 class="sec-title">Phát nhanh</h2>
+        <div class="sec-head">
+          <h2 class="sec-title" id="quick-title">Phát nhanh</h2>
+          <span class="sec-sub" id="quick-status"></span>
+        </div>
         <div class="quick-list" id="quick-list"></div>
+
+        <div id="recent-shelf" hidden>
+          <h2 class="sec-title">Nghe gần đây</h2>
+          <div class="card-scroll" id="recent-cards"></div>
+        </div>
+
+        <h2 class="sec-title">Tâm trạng &amp; Thể loại</h2>
+        <div class="genre-grid" id="genre-grid"></div>
 
         <h2 class="sec-title">Bộ sưu tập giao diện</h2>
         <div class="card-scroll" id="home-themes"></div>
