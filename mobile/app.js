@@ -29,6 +29,14 @@ const DEMO_TRACKS = [
     id: 'yt-KIvToUOc2Tc', ytId: 'KIvToUOc2Tc', title: 'SUPERCAR', artist: 'Sơn Tùng M-TP', mood: 'energy',
     dur: '2:53', thumb: 'https://i.ytimg.com/vi/KIvToUOc2Tc/hqdefault.jpg', lyrics: null,
   },
+  {
+    id: 'yt-xypzmu5mMPY', ytId: 'xypzmu5mMPY', title: 'Muộn Rồi Mà Sao Còn', artist: 'Sơn Tùng M-TP', mood: 'vpop',
+    dur: '4:48', thumb: 'https://i.ytimg.com/vi/xypzmu5mMPY/hqdefault.jpg', lyrics: null,
+  },
+  {
+    id: 'yt-6t-Mj Bazs3o'.replace(' ', ''), ytId: '6t-MjBazs3o', title: 'Có Chàng Trai Viết Lên Cây', artist: 'Phan Mạnh Quỳnh', mood: 'chill',
+    dur: '5:08', thumb: 'https://i.ytimg.com/vi/6t-MjBazs3o/hqdefault.jpg', lyrics: null,
+  },
 ];
 
 const MOOD_QUERIES = {
@@ -409,21 +417,67 @@ function recordRecent(tr) {
   renderRecentShelf();
 }
 
-function renderRecentShelf() {
-  const shelf = document.getElementById('recent-shelf');
-  const box = document.getElementById('recent-cards');
-  if (!shelf || !box) return;
-  shelf.hidden = recentTracks.length === 0;
-  if (!recentTracks.length) return;
-  box.innerHTML = recentTracks.map((tr, i) => `
+function renderSquareShelf(containerId, list) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  box.innerHTML = list.map((tr, i) => `
     <button type="button" class="recent-card" data-i="${i}">
       <div class="recent-art"><img src="${tr.thumb || ''}" alt="" loading="lazy" /></div>
       <strong>${tr.title}</strong>
       <span>${tr.artist}</span>
     </button>`).join('');
   box.querySelectorAll('.recent-card').forEach((c) =>
-    c.addEventListener('click', () => playFromQueue(recentTracks, +c.dataset.i, true))
+    c.addEventListener('click', () => playFromQueue(list, +c.dataset.i, true))
   );
+}
+
+function renderRecentShelf() {
+  const shelf = document.getElementById('recent-shelf');
+  if (!shelf) return;
+  shelf.hidden = recentTracks.length === 0;
+  if (recentTracks.length) renderSquareShelf('recent-cards', recentTracks);
+}
+
+async function fetchLiveTracks(query, limit = 10) {
+  const res = await fetch(`https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=videos`);
+  if (!res.ok) return [];
+  const data = await res.json();
+  return (data.items || [])
+    .filter((it) => it.url && it.url.includes('v=') && it.duration > 60 && it.duration < 900)
+    .slice(0, limit)
+    .map((it) => {
+      const ytId = it.url.split('v=')[1].split('&')[0];
+      return {
+        id: `yt-${ytId}`,
+        ytId,
+        title: it.title || 'YouTube Track',
+        artist: (it.uploaderName || 'YouTube Music').replace(/ - Topic$/i, ''),
+        dur: it.duration > 0 ? fmt(it.duration) : '',
+        thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+        lyrics: null,
+      };
+    });
+}
+
+let homeQuickTracks = [...DEMO_TRACKS];
+async function hydrateHomeFeed() {
+  renderSquareShelf('trending-cards', DEMO_TRACKS);
+  renderSquareShelf('chill-cards', [...DEMO_TRACKS].reverse());
+  try {
+    const [quickLive, trending, chill] = await Promise.all([
+      fetchLiveTracks('nhạc trẻ vpop hot 2025 official mv', 9),
+      fetchLiveTracks('top vpop us uk hits official music video', 10),
+      fetchLiveTracks('nhạc chill ballad đêm khuya việt nam', 10),
+    ]);
+    if (quickLive.length) {
+      const seen = new Set(DEMO_TRACKS.map((t) => t.id));
+      homeQuickTracks = [...DEMO_TRACKS, ...quickLive.filter((t) => !seen.has(t.id))].slice(0, 9);
+      const activeChip = document.querySelector('.chip.active')?.dataset.mood || 'all';
+      if (activeChip === 'all') renderTrackList('quick-list', homeQuickTracks);
+    }
+    if (trending.length) renderSquareShelf('trending-cards', trending);
+    if (chill.length) renderSquareShelf('chill-cards', chill);
+  } catch {}
 }
 
 async function loadHomeCategory(key, label, query) {
@@ -432,7 +486,7 @@ async function loadHomeCategory(key, label, query) {
   if (key === 'all') {
     titleEl.textContent = 'Phát nhanh';
     statusEl.textContent = '';
-    renderTrackList('quick-list', DEMO_TRACKS);
+    renderTrackList('quick-list', homeQuickTracks);
     return;
   }
   titleEl.textContent = label;
@@ -443,24 +497,7 @@ async function loadHomeCategory(key, label, query) {
   }
   statusEl.textContent = 'Đang tải...';
   try {
-    const res = await fetch(`https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=videos`);
-    if (!res.ok) throw new Error('fetch');
-    const data = await res.json();
-    const items = (data.items || [])
-      .filter((it) => it.url && it.url.includes('v='))
-      .slice(0, 8)
-      .map((it) => {
-        const ytId = it.url.split('v=')[1].split('&')[0];
-        return {
-          id: `yt-${ytId}`,
-          ytId,
-          title: it.title || 'YouTube Track',
-          artist: (it.uploaderName || 'YouTube Music').replace(/ - Topic$/i, ''),
-          dur: it.duration > 0 ? fmt(it.duration) : '',
-          thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-          lyrics: null,
-        };
-      });
+    const items = await fetchLiveTracks(query, 9);
     if (items.length) {
       moodCache.set(key, items);
       statusEl.textContent = `${items.length} bài`;
@@ -470,7 +507,7 @@ async function loadHomeCategory(key, label, query) {
   } catch {}
   statusEl.textContent = 'Gợi ý cục bộ';
   const fallback = DEMO_TRACKS.filter((t) => t.mood === key);
-  renderTrackList('quick-list', fallback.length ? fallback : DEMO_TRACKS);
+  renderTrackList('quick-list', fallback.length ? fallback : homeQuickTracks);
 }
 
 function renderGenreGrid() {
@@ -997,3 +1034,4 @@ initSettings();
 syncTrackUI(DEMO_TRACKS[0]);
 fetchSyncedLyrics(DEMO_TRACKS[0]);
 renderAllLists();
+hydrateHomeFeed();
