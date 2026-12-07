@@ -98,9 +98,11 @@ html, body {
 .track-row:active { transform: scale(0.98); }
 .track-row.playing { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .tr-art {
-  width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+  width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
   display: grid; place-items: center; font-weight: 800; font-size: 1rem; color: #fff;
+  background-size: cover; background-position: center;
 }
+.tr-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tr-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tr-meta strong { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tr-meta span { font-size: 0.78rem; color: var(--dim); }
@@ -126,7 +128,14 @@ html, body {
 }
 .search-box input {
   flex: 1; border: 0; outline: 0; background: transparent;
-  color: var(--text); font-size: 0.94rem;
+  color: var(--text); font-size: 0.92rem; min-width: 0;
+}
+.search-go {
+  padding: 6px 14px; border-radius: 999px; border: 0;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+}
+.search-status {
+  font-size: 0.82rem; color: var(--dim); margin: -4px 4px 12px;
 }
 .primary-pill {
   width: 100%; padding: 12px; border-radius: 14px; border: 0;
@@ -173,7 +182,8 @@ html, body {
   pointer-events: none;
 }
 .mini-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.mini-thumb { width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center; font-weight: 800; color: #fff; }
+.mini-thumb { width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0; overflow: hidden; display: grid; place-items: center; font-weight: 800; color: #fff; background-size: cover; background-position: center; }
+.mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mini-text { min-width: 0; display: flex; flex-direction: column; }
 .mini-text strong { font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-text span { font-size: 0.74rem; color: var(--dim); }
@@ -263,11 +273,13 @@ html, body {
 .np-stage { flex: 1; display: flex; align-items: center; justify-content: center; margin: 16px 0; overflow: hidden; }
 .np-cover-wrap { width: min(76vw, 290px); aspect-ratio: 1; display: grid; place-items: center; }
 .np-cover {
-  width: 100%; height: 100%; border-radius: 26px;
+  width: 100%; height: 100%; border-radius: 26px; overflow: hidden;
   display: grid; place-items: center; font-size: 3.2rem; font-weight: 800; color: #fff;
   box-shadow: 0 28px 70px rgba(0,0,0,0.65);
   transition: border-radius 0.35s ease;
+  background-size: cover; background-position: center;
 }
+.np-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .np-cover.vinyl { border-radius: 50%; animation: spin 16s linear infinite; }
 .np-cover.vinyl.paused { animation-play-state: paused; }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
