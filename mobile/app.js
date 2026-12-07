@@ -219,7 +219,15 @@ async function fetchSyncedLyrics(track) {
 
 function renderLyricsList(tr) {
   const lyrEl = document.getElementById('np-lyrics');
-  lyrEl.innerHTML = (tr.lyrics || []).map((l, i) => `<div class="l-line" data-i="${i}">${l.text}</div>`).join('');
+  lyrEl.innerHTML = (tr.lyrics || []).map((l, i) => `<div class="l-line" data-i="${i}" data-t="${l.t}">${l.text}</div>`).join('');
+  lyrEl.querySelectorAll('.l-line').forEach((line) => {
+    line.addEventListener('click', () => {
+      const t = parseFloat(line.dataset.t);
+      if (!isFinite(t)) return;
+      if (tr.ytId && ytPlayer && typeof ytPlayer.seekTo === 'function') ytPlayer.seekTo(t, true);
+      else if (audio.duration) audio.currentTime = t;
+    });
+  });
 }
 
 function playFromQueue(queue, idx, openSheet = false) {
@@ -257,16 +265,19 @@ function syncTrackUI(tr) {
 
   const mThumb = document.getElementById('mini-thumb');
   const nCov = document.getElementById('np-cover');
+  const npBg = document.getElementById('np-bg');
   if (tr.thumb) {
     mThumb.style.background = '#111';
     mThumb.innerHTML = `<img src="${tr.thumb}" alt="" />`;
     nCov.style.background = '#111';
     nCov.innerHTML = `<img src="${tr.thumb}" alt="" />`;
+    if (npBg) npBg.style.backgroundImage = `url('${tr.thumb}')`;
   } else {
     mThumb.style.background = tr.grad || 'linear-gradient(135deg,#ff3b6b,#6366f1)';
     mThumb.textContent = tr.title[0] || 'L';
     nCov.style.background = tr.grad || 'linear-gradient(135deg,#ff3b6b,#6366f1)';
     nCov.textContent = tr.title[0] || 'L';
+    if (npBg) npBg.style.backgroundImage = 'none';
   }
 
   const isLiked = state.likedMap.has(tr.id);
@@ -274,6 +285,7 @@ function syncTrackUI(tr) {
   document.getElementById('np-like').classList.toggle('liked', isLiked);
 
   renderLyricsList(tr);
+  renderTrackList('np-queue', state.queue);
   updateModeUI();
 }
 
@@ -286,11 +298,16 @@ function updatePlayIcons() {
 }
 
 function updateModeUI() {
-  const artOn = state.mode === 'art';
-  document.getElementById('np-cover-wrap').hidden = !artOn;
-  document.getElementById('np-lyrics').hidden = artOn;
-  document.getElementById('mode-art').classList.toggle('active', artOn);
-  document.getElementById('mode-lyrics').classList.toggle('active', !artOn);
+  const sheet = document.getElementById('np-sheet');
+  const isQueue = state.mode === 'queue';
+  const isLyrics = state.mode === 'lyrics';
+  const isArt = state.mode === 'art';
+  sheet.classList.toggle('mode-side', !isArt);
+  document.getElementById('np-lyrics').hidden = isQueue;
+  document.getElementById('np-queue').hidden = !isQueue;
+  document.getElementById('mode-art').classList.toggle('active', isArt);
+  document.getElementById('mode-lyrics').classList.toggle('active', isLyrics || (isArt && window.innerWidth >= 680));
+  document.getElementById('mode-queue').classList.toggle('active', isQueue);
 }
 
 function renderTrackList(containerId, list) {
@@ -613,11 +630,33 @@ document.getElementById('mini-open').addEventListener('click', () => document.ge
 document.getElementById('np-close').addEventListener('click', () => document.getElementById('np-sheet').classList.remove('open'));
 document.getElementById('mode-art').addEventListener('click', () => { state.mode = 'art'; updateModeUI(); });
 document.getElementById('mode-lyrics').addEventListener('click', () => { state.mode = 'lyrics'; updateModeUI(); });
+document.getElementById('mode-queue').addEventListener('click', () => { state.mode = 'queue'; renderTrackList('np-queue', state.queue); updateModeUI(); });
 document.getElementById('np-vinyl-toggle').addEventListener('click', () => {
   state.vinyl = !state.vinyl;
   document.getElementById('np-cover').classList.toggle('vinyl', state.vinyl);
   updateModeUI();
 });
+document.getElementById('btn-shuffle').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  btn.classList.toggle('active');
+  if (state.queue.length > 2) {
+    const cur = currentTrack();
+    const rest = state.queue.filter((_, i) => i !== state.idx).sort(() => Math.random() - 0.5);
+    state.queue = [cur, ...rest];
+    state.idx = 0;
+    renderTrackList('np-queue', state.queue);
+  }
+});
+const btnRepeat = document.getElementById('btn-repeat');
+btnRepeat.classList.toggle('active', state.prefs.repeat);
+btnRepeat.addEventListener('click', () => {
+  state.prefs.repeat = !state.prefs.repeat;
+  btnRepeat.classList.toggle('active', state.prefs.repeat);
+  const rp = document.getElementById('set-repeat');
+  if (rp) rp.checked = state.prefs.repeat;
+  savePrefs();
+});
+window.addEventListener('resize', updateModeUI);
 
 // Unified progress & synced lyrics ticker (works for both <audio> and YouTube Player!)
 const slider = document.getElementById('seek-slider');
@@ -643,7 +682,14 @@ setInterval(() => {
   if (tr.lyrics && tr.lyrics.length) {
     let active = 0;
     tr.lyrics.forEach((l, i) => { if (cur >= l.t) active = i; });
-    document.querySelectorAll('#np-lyrics .l-line').forEach((el, i) => el.classList.toggle('active', i === active));
+    const lines = document.querySelectorAll('#np-lyrics .l-line');
+    lines.forEach((el, i) => {
+      const wasActive = el.classList.contains('active');
+      el.classList.toggle('active', i === active);
+      if (i === active && !wasActive && !document.getElementById('np-lyrics').hidden) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
   }
 }, 250);
 
