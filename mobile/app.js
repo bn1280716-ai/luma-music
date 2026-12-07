@@ -439,45 +439,47 @@ function renderRecentShelf() {
 }
 
 async function fetchLiveTracks(query, limit = 10) {
-  const res = await fetch(`https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=videos`);
-  if (!res.ok) return [];
-  const data = await res.json();
-  return (data.items || [])
-    .filter((it) => it.url && it.url.includes('v=') && it.duration > 60 && it.duration < 900)
-    .slice(0, limit)
-    .map((it) => {
-      const ytId = it.url.split('v=')[1].split('&')[0];
-      return {
-        id: `yt-${ytId}`,
-        ytId,
-        title: it.title || 'YouTube Track',
-        artist: (it.uploaderName || 'YouTube Music').replace(/ - Topic$/i, ''),
-        dur: it.duration > 0 ? fmt(it.duration) : '',
-        thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-        lyrics: null,
-      };
-    });
+  try {
+    const res = await fetch(`https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=videos`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.items || [])
+      .filter((it) => it.url && it.url.includes('v='))
+      .slice(0, limit)
+      .map((it) => {
+        const ytId = it.url.split('v=')[1].split('&')[0];
+        return {
+          id: `yt-${ytId}`,
+          ytId,
+          title: it.title || 'YouTube Track',
+          artist: (it.uploaderName || 'YouTube Music').replace(/ - Topic$/i, ''),
+          dur: it.duration > 0 ? fmt(it.duration) : '',
+          thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+          lyrics: null,
+        };
+      });
+  } catch {
+    return [];
+  }
 }
 
 let homeQuickTracks = [...DEMO_TRACKS];
-async function hydrateHomeFeed() {
+function hydrateHomeFeed() {
   renderSquareShelf('trending-cards', DEMO_TRACKS);
   renderSquareShelf('chill-cards', [...DEMO_TRACKS].reverse());
-  try {
-    const [quickLive, trending, chill] = await Promise.all([
-      fetchLiveTracks('nhạc trẻ vpop hot 2025 official mv', 9),
-      fetchLiveTracks('top vpop us uk hits official music video', 10),
-      fetchLiveTracks('nhạc chill ballad đêm khuya việt nam', 10),
-    ]);
-    if (quickLive.length) {
-      const seen = new Set(DEMO_TRACKS.map((t) => t.id));
-      homeQuickTracks = [...DEMO_TRACKS, ...quickLive.filter((t) => !seen.has(t.id))].slice(0, 9);
-      const activeChip = document.querySelector('.chip.active')?.dataset.mood || 'all';
-      if (activeChip === 'all') renderTrackList('quick-list', homeQuickTracks);
-    }
+  fetchLiveTracks('nhạc trẻ vpop official mv', 9).then((quickLive) => {
+    if (!quickLive.length) return;
+    const seen = new Set(DEMO_TRACKS.map((t) => t.id));
+    homeQuickTracks = [...DEMO_TRACKS, ...quickLive.filter((t) => !seen.has(t.id))].slice(0, 9);
+    const activeChip = document.querySelector('.chip.active')?.dataset.mood || 'all';
+    if (activeChip === 'all') renderTrackList('quick-list', homeQuickTracks);
+  });
+  fetchLiveTracks('top hits vpop us uk official video', 10).then((trending) => {
     if (trending.length) renderSquareShelf('trending-cards', trending);
+  });
+  fetchLiveTracks('nhạc chill ballad việt nam', 10).then((chill) => {
     if (chill.length) renderSquareShelf('chill-cards', chill);
-  } catch {}
+  });
 }
 
 async function loadHomeCategory(key, label, query) {
