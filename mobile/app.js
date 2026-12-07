@@ -14,43 +14,20 @@ const ICONS = [
 
 const DEMO_TRACKS = [
   {
-    id: 'luma-01', title: 'Luma Midnight Beat', artist: 'Luma Studio', mood: 'night',
-    grad: 'linear-gradient(135deg,#ff3b6b,#6366f1)', dur: '0:25', src: 'assets/audio/luma-demo.mp3',
-    lyrics: [
-      { t: 0, text: 'Bật giai điệu đêm trên Luma Mobile' },
-      { t: 4, text: 'Âm thanh mượt mà trên mọi thiết bị' },
-      { t: 9, text: 'Tìm kiếm & phát trực tiếp YouTube Music' },
-      { t: 14, text: 'Lời bài hát đồng bộ tự động từng nhịp' },
-      { t: 19, text: 'Luma — Mang âm nhạc đi khắp mọi nơi' },
-    ],
+    id: 'yt-tuaOGid4-XM', ytId: 'tuaOGid4-XM', title: 'Giấc Mơ Khác', artist: 'Chillies', mood: 'night',
+    dur: '3:44', thumb: 'https://i.ytimg.com/vi/tuaOGid4-XM/hqdefault.jpg', lyrics: null,
   },
   {
-    id: 'luma-02', title: 'Soft Rain Session', artist: 'Luma Chill Mix', mood: 'chill',
-    grad: 'linear-gradient(135deg,#38bdf8,#1e3a8a)', dur: '0:25', src: 'assets/audio/luma-demo.mp3',
-    lyrics: [
-      { t: 0, text: 'Không gian thư giãn nhẹ nhàng' },
-      { t: 6, text: 'Lời bài hát đồng bộ theo từng nhịp' },
-      { t: 13, text: 'Chế độ đĩa than xoay đậm chất studio' },
-      { t: 19, text: 'Chạm nhẹ để chuyển bài tức thì' },
-    ],
+    id: 'yt-TD7hBpbF83s', ytId: 'TD7hBpbF83s', title: 'Lạ Lùng', artist: 'Vũ.', mood: 'chill',
+    dur: '4:22', thumb: 'https://i.ytimg.com/vi/TD7hBpbF83s/hqdefault.jpg', lyrics: null,
   },
   {
-    id: 'luma-03', title: 'Deep Focus Pulse', artist: 'Luma Work Radio', mood: 'focus',
-    grad: 'linear-gradient(135deg,#eab308,#9a3412)', dur: '0:25', src: 'assets/audio/luma-demo.mp3',
-    lyrics: [
-      { t: 0, text: 'Nhịp điệu tối giản cho giờ làm việc' },
-      { t: 8, text: 'Gọn nhẹ và mượt mà trên iOS & Android' },
-      { t: 16, text: 'Cài ra màn hình chính như ứng dụng thật' },
-    ],
+    id: 'yt-1uoaZIWPU4M', ytId: '1uoaZIWPU4M', title: 'Những em bé Mặt Trời', artist: 'Đen', mood: 'focus',
+    dur: '4:33', thumb: 'https://i.ytimg.com/vi/1uoaZIWPU4M/hqdefault.jpg', lyrics: null,
   },
   {
-    id: 'luma-04', title: 'Neon Drive Loop', artist: 'Luma Energy', mood: 'energy',
-    grad: 'linear-gradient(135deg,#e879f9,#4c1d95)', dur: '0:25', src: 'assets/audio/luma-demo.mp3',
-    lyrics: [
-      { t: 0, text: 'Năng lượng bùng nổ cho buổi tối' },
-      { t: 8, text: 'Gõ tên bài hát bất kỳ để phát ngay' },
-      { t: 16, text: '44 giao diện đồng bộ giữa máy tính & di động' },
-    ],
+    id: 'yt-L9igl6Q7LM4', ytId: 'L9igl6Q7LM4', title: 'SUPERCAR', artist: 'Sơn Tùng M-TP', mood: 'energy',
+    dur: '2:35', thumb: 'https://i.ytimg.com/vi/L9igl6Q7LM4/hqdefault.jpg', lyrics: null,
   },
 ];
 
@@ -242,10 +219,8 @@ function updatePlayIcons() {
 }
 
 function updateModeUI() {
-  const tr = currentTrack();
   const artOn = state.mode === 'art';
-  document.getElementById('np-yt-wrap').hidden = !(tr.ytId && artOn && !state.vinyl);
-  document.getElementById('np-cover-wrap').hidden = !(artOn && (!tr.ytId || state.vinyl));
+  document.getElementById('np-cover-wrap').hidden = !artOn;
   document.getElementById('np-lyrics').hidden = artOn;
   document.getElementById('mode-art').classList.toggle('active', artOn);
   document.getElementById('mode-lyrics').classList.toggle('active', !artOn);
@@ -392,7 +367,12 @@ document.getElementById('open-yt-btn').addEventListener('click', () => {
 // Controls
 const togglePlay = () => {
   const tr = currentTrack();
-  if (tr.ytId && ytPlayer) {
+  if (tr.ytId) {
+    if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') {
+      ensureYtPlayer(tr.ytId);
+      fetchSyncedLyrics(tr);
+      return;
+    }
     if (state.ytPlaying) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
   } else if (audio.paused) {
     audio.play().catch(() => {});
@@ -489,6 +469,5 @@ applyTheme(state.theme);
 applyIcon(state.icon);
 renderPickers();
 syncTrackUI(DEMO_TRACKS[0]);
-audio.src = DEMO_TRACKS[0].src;
-audio.loop = true;
+fetchSyncedLyrics(DEMO_TRACKS[0]);
 renderAllLists();
