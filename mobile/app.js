@@ -69,6 +69,7 @@ function ensureYtPlayer(videoId) {
     playerVars: { autoplay: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, origin: location.origin },
     events: {
       onReady: (e) => {
+        if (typeof e.target.setVolume === 'function') e.target.setVolume(state.prefs.volume);
         e.target.playVideo();
         state.ytPlaying = true;
         updatePlayIcons();
@@ -96,7 +97,7 @@ const state = {
   queue: [...DEMO_TRACKS],
   idx: 0,
   vinyl: Boolean(savedPrefs.vinyl),
-  mode: 'art',
+  mode: savedPrefs.npMode || 'art',
   ytPlaying: false,
   searchResults: [...DEMO_TRACKS],
   likedMap: new Map(savedLikedTracks.map((t) => [t.id, t])),
@@ -109,6 +110,12 @@ const state = {
     autoLyrics: savedPrefs.autoLyrics !== false,
     lyricSize: savedPrefs.lyricSize || 'md',
     bgMode: savedPrefs.bgMode || 'gray',
+    volume: typeof savedPrefs.volume === 'number' ? savedPrefs.volume : 100,
+    eq: savedPrefs.eq || 'flat',
+    npMode: savedPrefs.npMode || 'art',
+    miniProg: savedPrefs.miniProg !== false,
+    miniLike: savedPrefs.miniLike !== false,
+    startTab: savedPrefs.startTab || 'home',
   },
 };
 const savePrefs = () => localStorage.setItem('luma_prefs', JSON.stringify(state.prefs));
@@ -370,6 +377,7 @@ document.querySelectorAll('.tab').forEach((tab, idx) => {
     tab.classList.add('active');
     document.getElementById(`view-${tab.dataset.tab}`).classList.add('active');
     if (tabLens) tabLens.style.transform = `translateX(${idx * 100}%)`;
+    if (tab.dataset.tab === 'settings' && typeof window.closeSettingsCat === 'function') window.closeSettingsCat();
   });
 });
 
@@ -512,22 +520,84 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-// Desktop-style Settings bindings
+// Desktop-style Settings 4-group category drill-down & bindings
+function updateSettingsSummaries() {
+  const szMap = { sm: 'Nhỏ', md: 'Vừa', lg: 'Lớn' };
+  const sSound = document.getElementById('sum-sound');
+  const sLyrics = document.getElementById('sum-lyrics');
+  const sBg = document.getElementById('sum-bg');
+  const sLikes = document.getElementById('sum-likes');
+  const accLikes = document.getElementById('acc-likes-info');
+  if (sSound) sSound.textContent = `Âm lượng ${state.prefs.volume}%`;
+  if (sLyrics) sLyrics.textContent = `${state.prefs.autoLyrics ? 'Đồng bộ' : 'Tắt'} · Cỡ ${szMap[state.prefs.lyricSize] || 'Vừa'}`;
+  if (sBg) sBg.textContent = state.prefs.bgMode === 'black' ? 'Đen tuyền' : 'Đen xám';
+  const n = state.likedMap.size;
+  if (sLikes) sLikes.textContent = `${n} bài yêu thích`;
+  if (accLikes) accLikes.textContent = `${n} bài hát yêu thích đang lưu trên thiết bị`;
+}
+
 function initSettings() {
+  const setIndex = document.getElementById('set-index');
+  const setDetail = document.getElementById('set-detail');
+  const subTitle = document.getElementById('set-sub-title');
+  const panels = document.querySelectorAll('.set-panel');
+
+  const closeCat = () => {
+    setIndex.hidden = false;
+    setDetail.hidden = true;
+    panels.forEach((p) => { p.hidden = true; });
+    updateSettingsSummaries();
+  };
+  window.closeSettingsCat = closeCat;
+
+  document.querySelectorAll('.set-cat').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.cat;
+      subTitle.textContent = btn.querySelector('strong').textContent;
+      setIndex.hidden = true;
+      setDetail.hidden = false;
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== cat; });
+      document.querySelector('.views').scrollTop = 0;
+    });
+  });
+  document.getElementById('set-back').addEventListener('click', closeCat);
+
   const ap = document.getElementById('set-autoplay');
   const rp = document.getElementById('set-repeat');
   const vn = document.getElementById('set-vinyl');
   const ly = document.getElementById('set-lyrics');
+  const vol = document.getElementById('set-volume');
+  const volVal = document.getElementById('vol-val');
+  const mp = document.getElementById('set-mini-prog');
+  const ml = document.getElementById('set-mini-like');
   const lyrBox = document.getElementById('np-lyrics');
   const shell = document.querySelector('.app-shell');
+
+  const applyMiniVis = () => {
+    document.querySelector('.mini-prog').hidden = !state.prefs.miniProg;
+    document.getElementById('mini-like').hidden = !state.prefs.miniLike;
+  };
+  const applyVol = (v) => {
+    state.prefs.volume = v;
+    volVal.textContent = `${v}%`;
+    audio.volume = v / 100;
+    if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(v);
+  };
 
   ap.checked = state.prefs.autoplay;
   rp.checked = state.prefs.repeat;
   vn.checked = state.prefs.vinyl;
   ly.checked = state.prefs.autoLyrics;
+  vol.value = state.prefs.volume;
+  mp.checked = state.prefs.miniProg;
+  ml.checked = state.prefs.miniLike;
+  applyVol(state.prefs.volume);
+  applyMiniVis();
   document.getElementById('np-cover').classList.toggle('vinyl', state.vinyl);
   lyrBox.classList.add(`sz-${state.prefs.lyricSize}`);
   shell.classList.toggle('bg-black', state.prefs.bgMode === 'black');
+  updateModeUI();
+  updateSettingsSummaries();
 
   ap.addEventListener('change', () => { state.prefs.autoplay = ap.checked; savePrefs(); });
   rp.addEventListener('change', () => { state.prefs.repeat = rp.checked; savePrefs(); });
@@ -537,10 +607,14 @@ function initSettings() {
     document.getElementById('np-cover').classList.toggle('vinyl', state.vinyl);
     savePrefs();
   });
-  ly.addEventListener('change', () => { state.prefs.autoLyrics = ly.checked; savePrefs(); });
+  ly.addEventListener('change', () => { state.prefs.autoLyrics = ly.checked; savePrefs(); updateSettingsSummaries(); });
+  vol.addEventListener('input', () => { applyVol(+vol.value); savePrefs(); updateSettingsSummaries(); });
+  mp.addEventListener('change', () => { state.prefs.miniProg = mp.checked; applyMiniVis(); savePrefs(); });
+  ml.addEventListener('change', () => { state.prefs.miniLike = ml.checked; applyMiniVis(); savePrefs(); });
 
   const bindSeg = (id, cur, onPick) => {
     const el = document.getElementById(id);
+    if (!el) return;
     el.querySelectorAll('button').forEach((b) => {
       b.classList.toggle('active', b.dataset.val === cur);
       b.addEventListener('click', () => {
@@ -548,19 +622,41 @@ function initSettings() {
         b.classList.add('active');
         onPick(b.dataset.val);
         savePrefs();
+        updateSettingsSummaries();
       });
     });
   };
+  bindSeg('set-eq', state.prefs.eq, (v) => { state.prefs.eq = v; });
   bindSeg('set-lyric-size', state.prefs.lyricSize, (v) => {
     state.prefs.lyricSize = v;
     lyrBox.classList.remove('sz-sm', 'sz-md', 'sz-lg');
     lyrBox.classList.add(`sz-${v}`);
   });
+  bindSeg('set-np-mode', state.prefs.npMode, (v) => {
+    state.prefs.npMode = v;
+    state.mode = v;
+    updateModeUI();
+  });
   bindSeg('set-bg-mode', state.prefs.bgMode, (v) => {
     state.prefs.bgMode = v;
     shell.classList.toggle('bg-black', v === 'black');
   });
+  bindSeg('set-start-tab', state.prefs.startTab, (v) => { state.prefs.startTab = v; });
 
+  document.getElementById('set-clear-likes').addEventListener('click', () => {
+    state.likedMap.clear();
+    localStorage.setItem('luma_liked_tracks', '[]');
+    syncLikeUI();
+    renderAllLists();
+    updateSettingsSummaries();
+  });
+  document.getElementById('set-go-search').addEventListener('click', () => {
+    document.querySelector('.tab[data-tab="search"]').click();
+  });
+  document.getElementById('set-reset-all').addEventListener('click', () => {
+    localStorage.removeItem('luma_prefs');
+    location.reload();
+  });
   document.getElementById('set-check-upd').addEventListener('click', async () => {
     const st = document.getElementById('set-upd-status');
     st.textContent = 'Đang kiểm tra bản mới...';
@@ -579,6 +675,11 @@ function initSettings() {
     }
     location.reload();
   });
+
+  if (state.prefs.startTab && state.prefs.startTab !== 'home') {
+    const t = document.querySelector(`.tab[data-tab="${state.prefs.startTab}"]`);
+    if (t) t.click();
+  }
 }
 
 // Init

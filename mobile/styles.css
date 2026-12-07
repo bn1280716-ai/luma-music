@@ -204,6 +204,39 @@ html, body {
 }
 .set-pill-btn:active { transform: scale(0.95); }
 
+/* Settings Category Drill-Down (Luma Desktop 4-group style) */
+.set-cat {
+  width: 100%; border: 0; background: transparent; color: var(--text);
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; text-align: left; cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  transition: background 0.16s ease;
+}
+.set-cat:last-child { border-bottom: 0; }
+.set-cat:active { background: rgba(255, 255, 255, 0.06); }
+.cat-ic {
+  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.07); color: #fff;
+  display: grid; place-items: center;
+}
+.cat-lbl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cat-lbl strong { font-size: 0.9rem; font-weight: 600; }
+.cat-lbl span { font-size: 0.75rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-chev { font-size: 1.25rem; color: var(--dim); line-height: 1; padding-left: 4px; }
+
+.set-sub-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin: 4px 0 14px;
+}
+.set-back {
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+  color: #fff; border-radius: 999px; padding: 6px 12px;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.set-sub-bar strong { font-size: 1rem; font-weight: 700; }
+.set-row.set-col { flex-direction: column; align-items: stretch; gap: 10px; }
+.set-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
 .np-lyrics.sz-sm .l-line { font-size: 1.08rem; }
 .np-lyrics.sz-md .l-line { font-size: 1.35rem; }
 .np-lyrics.sz-lg .l-line { font-size: 1.68rem; }

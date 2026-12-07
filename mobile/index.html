@@ -66,73 +66,263 @@
         <div class="quick-list" id="liked-list"></div>
       </section>
 
-      <!-- SETTINGS TAB (Luma Desktop grouped architecture) -->
+      <!-- SETTINGS TAB (Luma Desktop 4-group category drill-down) -->
       <section class="view" id="view-settings">
-        <div class="set-group-lbl">PHÁT NHẠC</div>
-        <div class="set-group">
-          <div class="set-row">
-            <div class="set-txt"><strong>Tự động phát tiếp</strong><span>Chuyển sang bài tiếp theo khi hết bài</span></div>
-            <label class="sw"><input type="checkbox" id="set-autoplay" checked /><span></span></label>
+        <!-- Category Index -->
+        <div id="set-index">
+          <div class="set-group-lbl">NGHE NHẠC</div>
+          <div class="set-group">
+            <button type="button" class="set-cat" data-cat="playback">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+              <span class="cat-lbl"><strong>Phát nhạc</strong><span>Tự phát tiếp, lặp lại</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="sound">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg></span>
+              <span class="cat-lbl"><strong>Âm thanh &amp; Bộ chỉnh âm</strong><span id="sum-sound">Âm lượng 100%</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="lyrics">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+              <span class="cat-lbl"><strong>Lời bài hát</strong><span id="sum-lyrics">Đồng bộ · Cỡ vừa</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="video">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+              <span class="cat-lbl"><strong>Đĩa than &amp; Now Playing</strong><span>Bìa đĩa, hiệu ứng xoay</span></span>
+              <span class="cat-chev">›</span>
+            </button>
           </div>
-          <div class="set-row">
-            <div class="set-txt"><strong>Lặp lại 1 bài</strong><span>Phát lại bài hiện tại liên tục</span></div>
-            <label class="sw"><input type="checkbox" id="set-repeat" /><span></span></label>
+
+          <div class="set-group-lbl">GIAO DIỆN</div>
+          <div class="set-group">
+            <button type="button" class="set-cat" data-cat="themes">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2Z"/></svg></span>
+              <span class="cat-lbl"><strong>Chủ đề</strong><span id="sum-theme">6 bộ màu</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="appearance">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+              <span class="cat-lbl"><strong>Giao diện</strong><span id="sum-bg">Đen xám</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="mini">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><rect x="11" y="12" width="7" height="4" rx="1"/></svg></span>
+              <span class="cat-lbl"><strong>Trình phát nhỏ</strong><span>Thanh tiến trình, nút thích</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="appicon">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+              <span class="cat-lbl"><strong>Biểu tượng ứng dụng</strong><span>7 mẫu biểu tượng Luma</span></span>
+              <span class="cat-chev">›</span>
+            </button>
           </div>
-          <div class="set-row">
-            <div class="set-txt"><strong>Đĩa than xoay</strong><span>Hiển thị bìa đĩa tròn xoay trong Now Playing</span></div>
-            <label class="sw"><input type="checkbox" id="set-vinyl" /><span></span></label>
+
+          <div class="set-group-lbl">TÀI KHOẢN</div>
+          <div class="set-group">
+            <button type="button" class="set-cat" data-cat="account">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span class="cat-lbl"><strong>Tài khoản &amp; Dữ liệu</strong><span id="sum-likes">0 bài yêu thích</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="connections">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+              <span class="cat-lbl"><strong>Kết nối</strong><span>Nguồn nhạc YouTube</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+          </div>
+
+          <div class="set-group-lbl">ỨNG DỤNG</div>
+          <div class="set-group">
+            <button type="button" class="set-cat" data-cat="general">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+              <span class="cat-lbl"><strong>Chung</strong><span>Tiếng Việt · Tab khởi động</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="storage">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+              <span class="cat-lbl"><strong>Bộ nhớ &amp; Nâng cao</strong><span>Xóa cache, đặt lại cài đặt</span></span>
+              <span class="cat-chev">›</span>
+            </button>
+            <button type="button" class="set-cat" data-cat="about">
+              <span class="cat-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+              <span class="cat-lbl"><strong>Giới thiệu &amp; Cập nhật</strong><span>Luma Mobile v1.0.0</span></span>
+              <span class="cat-chev">›</span>
+            </button>
           </div>
         </div>
 
-        <div class="set-group-lbl">LỜI BÀI HÁT</div>
-        <div class="set-group">
-          <div class="set-row">
-            <div class="set-txt"><strong>Tự tải lời đồng bộ</strong><span>Tự động tìm lời karaoke theo nhịp bài hát</span></div>
-            <label class="sw"><input type="checkbox" id="set-lyrics" checked /><span></span></label>
+        <!-- Sub-page container -->
+        <div id="set-detail" hidden>
+          <div class="set-sub-bar">
+            <button type="button" class="set-back" id="set-back">‹ Cài đặt</button>
+            <strong id="set-sub-title">Phát nhạc</strong>
           </div>
-          <div class="set-row">
-            <div class="set-txt"><strong>Cỡ chữ lời</strong><span>Tùy chỉnh độ lớn lời trong Now Playing</span></div>
-            <div class="seg-ctrl" id="set-lyric-size">
-              <button type="button" data-val="sm">Nhỏ</button>
-              <button type="button" data-val="md" class="active">Vừa</button>
-              <button type="button" data-val="lg">Lớn</button>
+
+          <div class="set-panel" data-panel="playback" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Tự động phát tiếp</strong><span>Chuyển sang bài tiếp theo khi hết bài</span></div>
+                <label class="sw"><input type="checkbox" id="set-autoplay" checked /><span></span></label>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Lặp lại 1 bài</strong><span>Phát lại bài hiện tại liên tục</span></div>
+                <label class="sw"><input type="checkbox" id="set-repeat" /><span></span></label>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="set-group-lbl">GIAO DIỆN &amp; CHỦ ĐỀ</div>
-        <div class="set-group">
-          <div class="set-row">
-            <div class="set-txt"><strong>Tông nền</strong><span>Chọn nền đen xám dịu mắt hoặc đen tuyền</span></div>
-            <div class="seg-ctrl" id="set-bg-mode">
-              <button type="button" data-val="gray" class="active">Đen xám</button>
-              <button type="button" data-val="black">Đen tuyền</button>
+          <div class="set-panel" data-panel="sound" hidden>
+            <div class="set-group">
+              <div class="set-row set-col">
+                <div class="set-txt"><strong>Âm lượng trình phát</strong><span id="vol-val">100%</span></div>
+                <input type="range" id="set-volume" min="0" max="100" value="100" class="set-range" />
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Hồ sơ âm thanh</strong><span>Mức cân bằng ưu tiên</span></div>
+                <div class="seg-ctrl" id="set-eq">
+                  <button type="button" data-val="flat" class="active">Chuẩn</button>
+                  <button type="button" data-val="bass">Bass</button>
+                  <button type="button" data-val="vocal">Vocal</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="set-pad">
-            <div class="theme-picker" id="settings-themes"></div>
-          </div>
-        </div>
 
-        <div class="set-group-lbl">BIỂU TƯỢNG ỨNG DỤNG (7 MẪU)</div>
-        <div class="set-group">
-          <div class="set-pad">
-            <div class="icon-picker" id="settings-icons"></div>
+          <div class="set-panel" data-panel="lyrics" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Tự tải lời đồng bộ</strong><span>Tự động tìm lời karaoke theo nhịp bài hát</span></div>
+                <label class="sw"><input type="checkbox" id="set-lyrics" checked /><span></span></label>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Cỡ chữ lời</strong><span>Tùy chỉnh độ lớn lời trong Now Playing</span></div>
+                <div class="seg-ctrl" id="set-lyric-size">
+                  <button type="button" data-val="sm">Nhỏ</button>
+                  <button type="button" data-val="md" class="active">Vừa</button>
+                  <button type="button" data-val="lg">Lớn</button>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="set-group-lbl">ỨNG DỤNG &amp; CẬP NHẬT</div>
-        <div class="set-group">
-          <div class="set-row">
-            <div class="set-txt"><strong>Luma Mobile v1.0.0</strong><span id="set-upd-status">Đã cập nhật bản mới nhất</span></div>
-            <button type="button" class="set-pill-btn" id="set-check-upd">Kiểm tra</button>
+          <div class="set-panel" data-panel="video" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Đĩa than xoay</strong><span>Hiển thị bìa đĩa tròn xoay trong Now Playing</span></div>
+                <label class="sw"><input type="checkbox" id="set-vinyl" /><span></span></label>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Màn hình mặc định</strong><span>Hiển thị khi mở trình phát toàn màn hình</span></div>
+                <div class="seg-ctrl" id="set-np-mode">
+                  <button type="button" data-val="art" class="active">Bìa đĩa</button>
+                  <button type="button" data-val="lyrics">Lời bài hát</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="set-row">
-            <div class="set-txt"><strong>Bộ nhớ đệm</strong><span>Làm mới dữ liệu &amp; cache giao diện</span></div>
-            <button type="button" class="set-pill-btn" id="set-clear-cache">Xóa cache</button>
+
+          <div class="set-panel" data-panel="themes" hidden>
+            <div class="set-group">
+              <div class="set-pad">
+                <div class="theme-picker" id="settings-themes"></div>
+              </div>
+            </div>
           </div>
-          <div class="set-row">
-            <div class="set-txt"><strong>Cài lên màn hình chính</strong><span>Safari: Chia sẻ → Thêm vào MH chính · Android: menu ⋮ → Cài đặt</span></div>
+
+          <div class="set-panel" data-panel="appearance" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Tông nền</strong><span>Chọn nền đen xám dịu mắt hoặc đen tuyền</span></div>
+                <div class="seg-ctrl" id="set-bg-mode">
+                  <button type="button" data-val="gray" class="active">Đen xám</button>
+                  <button type="button" data-val="black">Đen tuyền</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-panel" data-panel="mini" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Thanh tiến trình</strong><span>Hiện vạch chạy thời gian dưới Mini Player</span></div>
+                <label class="sw"><input type="checkbox" id="set-mini-prog" checked /><span></span></label>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Nút yêu thích</strong><span>Hiện biểu tượng tim ngay trên Mini Player</span></div>
+                <label class="sw"><input type="checkbox" id="set-mini-like" checked /><span></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-panel" data-panel="appicon" hidden>
+            <div class="set-group">
+              <div class="set-pad">
+                <div class="icon-picker" id="settings-icons"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-panel" data-panel="account" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Lưu trữ cục bộ</strong><span id="acc-likes-info">0 bài hát yêu thích đang lưu trên thiết bị</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Xóa danh sách Yêu thích</strong><span>Đặt lại toàn bộ bài hát đã thả tim</span></div>
+                <button type="button" class="set-pill-btn" id="set-clear-likes">Xóa</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-panel" data-panel="connections" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>YouTube Music</strong><span>Đang bật tìm kiếm trực tiếp &amp; phát qua link</span></div>
+                <button type="button" class="set-pill-btn" id="set-go-search">Tìm nhạc</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-panel" data-panel="general" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Ngôn ngữ</strong><span>Tiếng Việt (mặc định)</span></div>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Tab khởi động</strong><span>Trang mở đầu tiên khi vào Luma</span></div>
+                <div class="seg-ctrl" id="set-start-tab">
+                  <button type="button" data-val="home" class="active">Chủ</button>
+                  <button type="button" data-val="search">Tìm</button>
+                  <button type="button" data-val="library">Thư viện</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-panel" data-panel="storage" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Bộ nhớ đệm</strong><span>Làm mới dữ liệu &amp; cache giao diện</span></div>
+                <button type="button" class="set-pill-btn" id="set-clear-cache">Xóa cache</button>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Khôi phục cài đặt gốc</strong><span>Đưa mọi tùy chọn về mặc định ban đầu</span></div>
+                <button type="button" class="set-pill-btn" id="set-reset-all">Đặt lại</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-panel" data-panel="about" hidden>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="set-txt"><strong>Luma Mobile v1.0.0</strong><span id="set-upd-status">Đã cập nhật bản mới nhất</span></div>
+                <button type="button" class="set-pill-btn" id="set-check-upd">Kiểm tra</button>
+              </div>
+              <div class="set-row">
+                <div class="set-txt"><strong>Cài lên màn hình chính</strong><span>Safari: Chia sẻ → Thêm vào MH chính · Android: menu ⋮ → Cài đặt</span></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
