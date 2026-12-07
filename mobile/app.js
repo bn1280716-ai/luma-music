@@ -567,24 +567,117 @@ document.getElementById('mood-row').addEventListener('click', (e) => {
   }
 });
 
-// Search Form & Link paste
+// Search Form, Live Autocomplete Suggestions, History & Trending Chips
+const TRENDING_SEARCHES = ['Sơn Tùng M-TP', 'Chillies', 'Vũ.', 'Đen', 'HIEUTHUHAI', 'tlinh', 'Wren Evans', 'Billie Eilish', 'Lofi Chill'];
+let searchHist = JSON.parse(localStorage.getItem('luma_search_hist') || '[]');
 const searchInput = document.getElementById('search-input');
 const playLinkBtn = document.getElementById('play-link-btn');
+const suggestBox = document.getElementById('search-suggest');
+const searchDiscover = document.getElementById('search-discover');
+let sugTimer = 0;
+
+function renderSearchDiscover() {
+  const histWrap = document.getElementById('search-hist-wrap');
+  const histEl = document.getElementById('search-history');
+  const trendEl = document.getElementById('search-trending');
+  if (histWrap && histEl) {
+    histWrap.hidden = searchHist.length === 0;
+    histEl.innerHTML = searchHist.map((q) => `<button type="button" class="s-chip" data-q="${q.replace(/"/g, '&quot;')}">${q}</button>`).join('');
+    histEl.querySelectorAll('.s-chip').forEach((b) => b.addEventListener('click', () => runSearchQuery(b.dataset.q)));
+  }
+  if (trendEl) {
+    trendEl.innerHTML = TRENDING_SEARCHES.map((q) => `<button type="button" class="s-chip" data-q="${q.replace(/"/g, '&quot;')}">${q}</button>`).join('');
+    trendEl.querySelectorAll('.s-chip').forEach((b) => b.addEventListener('click', () => runSearchQuery(b.dataset.q)));
+  }
+}
+
+function addSearchHistory(q) {
+  searchHist = [q, ...searchHist.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 8);
+  localStorage.setItem('luma_search_hist', JSON.stringify(searchHist));
+  renderSearchDiscover();
+}
+
+function runSearchQuery(q) {
+  searchInput.value = q;
+  suggestBox.hidden = true;
+  if (searchDiscover) searchDiscover.hidden = true;
+  addSearchHistory(q);
+  searchYouTubeMusic(q);
+}
+
+async function fetchSuggestions(q) {
+  try {
+    const res = await fetch(`https://api.piped.private.coffee/suggestions?query=${encodeURIComponent(q)}`);
+    if (!res.ok) return;
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length || searchInput.value.trim() !== q) {
+      suggestBox.hidden = true;
+      return;
+    }
+    suggestBox.innerHTML = list.slice(0, 6).map((s) => `
+      <button type="button" class="sug-row" data-q="${String(s).replace(/"/g, '&quot;')}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>${s}</span>
+      </button>`).join('');
+    suggestBox.hidden = false;
+    suggestBox.querySelectorAll('.sug-row').forEach((row) =>
+      row.addEventListener('click', () => runSearchQuery(row.dataset.q))
+    );
+  } catch {
+    suggestBox.hidden = true;
+  }
+}
+
 searchInput.addEventListener('input', () => {
-  const yt = extractYouTubeId(searchInput.value.trim());
+  const q = searchInput.value.trim();
+  const yt = extractYouTubeId(q);
   playLinkBtn.hidden = !yt;
   playLinkBtn.dataset.yt = yt || '';
+  clearTimeout(sugTimer);
+  if (!q) {
+    suggestBox.hidden = true;
+    if (searchDiscover) searchDiscover.hidden = false;
+    return;
+  }
+  if (!yt && q.length >= 2) {
+    sugTimer = setTimeout(() => fetchSuggestions(q), 220);
+  } else {
+    suggestBox.hidden = true;
+  }
+});
+document.getElementById('clear-search-hist').addEventListener('click', () => {
+  searchHist = [];
+  localStorage.setItem('luma_search_hist', '[]');
+  renderSearchDiscover();
 });
 document.getElementById('search-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = searchInput.value.trim();
   if (!q) return;
+  suggestBox.hidden = true;
   const yt = extractYouTubeId(q);
   if (yt) {
     const tr = { id: `yt-${yt}`, ytId: yt, title: 'YouTube Music', artist: `ID: ${yt}`, thumb: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, lyrics: null };
     playFromQueue([tr], 0, true);
   } else {
-    searchYouTubeMusic(q);
+    runSearchQuery(q);
+  }
+});
+renderSearchDiscover();
+
+// Desktop keyboard navigation (1-4 tabs, / focus search, Space play/pause)
+window.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === '/') {
+    e.preventDefault();
+    document.querySelector('.tab[data-tab="search"]').click();
+    searchInput.focus();
+  } else if (e.key === ' ') {
+    e.preventDefault();
+    togglePlay();
+  } else if (['1', '2', '3', '4'].includes(e.key)) {
+    const tabs = document.querySelectorAll('.tab');
+    tabs[Number(e.key) - 1]?.click();
   }
 });
 playLinkBtn.addEventListener('click', () => {

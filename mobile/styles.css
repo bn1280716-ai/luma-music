@@ -557,6 +557,36 @@ html, body {
   box-shadow: 0 12px 32px rgba(255,255,255,0.22); cursor: pointer;
 }
 
+/* Search live suggestions, history & trending chips */
+.search-suggest {
+  margin: -4px 0 14px; border-radius: 16px; overflow: hidden;
+  background: rgba(24, 25, 32, 0.96); border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+}
+.sug-row {
+  width: 100%; border: 0; background: transparent; color: var(--text);
+  display: flex; align-items: center; gap: 11px; padding: 11px 14px;
+  font-size: 0.88rem; text-align: left; cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.14s ease;
+}
+.sug-row:last-child { border-bottom: 0; }
+.sug-row:hover, .sug-row:active { background: rgba(255,255,255,0.07); }
+.sug-row svg { flex-shrink: 0; color: var(--dim); }
+.sug-row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.s-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.055);
+  color: var(--text); font-size: 0.82rem; font-weight: 600;
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+.s-chip:hover { background: rgba(255,255,255,0.11); }
+.s-chip:active { transform: scale(0.95); }
+.link-clear { border: 0; background: transparent; color: var(--dim); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.link-clear:hover { color: #fff; }
+
 /* Responsive: Small Phones (<= 360px or short height) */
 @media (max-width: 360px) {
   .views { padding: 4px 12px calc(148px + var(--safe-b)); }
@@ -578,18 +608,41 @@ html, body {
   .ctrl-play { width: 52px; height: 52px; }
 }
 
-/* Responsive: Tablets & iPads (>= 680px) */
-@media (min-width: 680px) {
+/* Responsive: Tablets & iPads (>= 768px) — Adaptive Left Rail Navbar */
+@media (min-width: 768px) {
+  .app-shell {
+    --rail-w: 84px;
+    padding-left: var(--rail-w);
+  }
+  .tab-bar {
+    position: fixed; left: 0; top: 0; bottom: 0; right: auto;
+    width: var(--rail-w); height: 100%; border-radius: 0;
+    padding: calc(74px + var(--safe-t)) 10px 20px;
+    background: rgba(16, 17, 22, 0.92);
+    border-right: 1px solid rgba(255,255,255,0.07);
+    box-shadow: none; transform: none;
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px;
+    z-index: 20;
+  }
+  .tab-bar::before, .tab-lens { display: none; }
+  .tab {
+    flex-direction: column; justify-content: center; gap: 5px;
+    padding: 12px 6px; border-radius: 14px; font-size: 0.7rem;
+  }
+  .tab:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .tab.active { background: rgba(255,255,255,0.11); color: #fff; }
+
   .top-bar { padding: calc(16px + var(--safe-t)) 28px 14px; }
-  .views { padding: 8px 28px calc(164px + var(--safe-b)); }
+  .views { padding: 8px 28px calc(110px + var(--safe-b)); }
   .quick-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .theme-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .icon-picker { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  #set-index, #set-detail, #search-form { max-width: 680px; margin-left: auto; margin-right: auto; }
-  .mini-bar, .tab-bar {
-    left: 50%; right: auto;
-    width: min(560px, calc(100% - 48px));
+  #set-index, #set-detail, #search-form, #search-suggest, #search-discover { max-width: 720px; margin-left: auto; margin-right: auto; }
+  .mini-bar {
+    left: calc(var(--rail-w) + (100% - var(--rail-w)) / 2); right: auto;
+    bottom: calc(16px + var(--safe-b));
+    width: min(560px, calc(100% - var(--rail-w) - 48px));
     transform: translateX(-50%);
   }
   .np-sheet { padding: 24px 44px 32px; }
@@ -605,9 +658,15 @@ html, body {
   .np-cover-wrap { width: min(38dvh, 360px); }
 }
 
-/* Responsive: Desktop & Wide Screens (>= 1080px) */
+/* Responsive: Desktop & Wide Screens (>= 1080px) — Full Luma Desktop Sidebar */
 @media (min-width: 1080px) {
-  .app-shell { max-width: 1200px; border-left: 1px solid rgba(255,255,255,0.06); border-right: 1px solid rgba(255,255,255,0.06); }
+  .app-shell { --rail-w: 220px; max-width: 100%; border: 0; }
+  .tab-bar { padding: calc(74px + var(--safe-t)) 14px 20px; }
+  .tab {
+    flex-direction: row; justify-content: flex-start; gap: 12px;
+    padding: 12px 14px; font-size: 0.9rem; font-weight: 600;
+  }
+  .views { padding: 8px 36px calc(110px + var(--safe-b)); }
   .quick-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .genre-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .np-cover-wrap { width: min(46dvh, 360px); }
