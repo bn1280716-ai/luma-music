@@ -13,6 +13,7 @@
 [hidden] { display: none !important; }
 html, body {
   height: 100%;
+  height: 100dvh;
   background: #0c0d10;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -21,8 +22,9 @@ html, body {
 .app-shell {
   position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 100%;
   height: 100%;
+  height: 100dvh;
   margin: 0 auto;
   background: linear-gradient(180deg, #17181d 0%, #111216 100%);
   display: flex;
@@ -428,11 +430,11 @@ html, body {
 }
 .tab-lens {
   position: absolute;
-  top: 7px; bottom: 7px; left: 7px;
-  width: calc((100% - 14px) / 4);
+  top: 6px; bottom: 6px; left: 6px;
+  width: calc((100% - 12px) / 4);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
   transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
   pointer-events: none;
   z-index: 0;
@@ -477,8 +479,8 @@ html, body {
   color: #fff;
 }
 
-.np-stage { flex: 1; display: flex; align-items: center; justify-content: center; margin: 16px 0; overflow: hidden; }
-.np-cover-wrap { position: relative; width: min(76vw, 290px); aspect-ratio: 1; display: grid; place-items: center; }
+.np-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 12px 0; overflow: hidden; }
+.np-cover-wrap { position: relative; width: min(74vw, 38dvh, 300px); aspect-ratio: 1; display: grid; place-items: center; }
 .np-cover {
   position: relative; z-index: 2;
   width: 100%; height: 100%; border-radius: 26px; overflow: hidden;
@@ -519,4 +521,52 @@ html, body {
   width: 68px; height: 68px; border-radius: 50%; border: 0;
   background: #fff; color: #09090d; display: grid; place-items: center;
   box-shadow: 0 12px 32px rgba(255,255,255,0.22); cursor: pointer;
+}
+
+/* Responsive: Small Phones (<= 360px or short height) */
+@media (max-width: 360px) {
+  .views { padding: 4px 12px calc(148px + var(--safe-b)); }
+  .top-bar { padding: calc(10px + var(--safe-t)) 12px 10px; }
+  .mini-bar, .tab-bar { left: 10px; right: 10px; }
+  .genre-card { padding: 11px 10px 11px 14px; }
+  .set-row { padding: 11px 12px; gap: 10px; }
+  .seg-ctrl button { padding: 5px 8px; font-size: 0.72rem; }
+}
+
+/* Responsive: Landscape Phones */
+@media (max-height: 500px) and (orientation: landscape) {
+  .np-sheet { padding: 10px 24px 12px; }
+  .np-stage { margin: 6px 0; }
+  .np-cover-wrap { width: min(36dvh, 160px); }
+  .np-meta { margin-bottom: 4px; }
+  .np-meta strong { font-size: 1rem; }
+  .np-controls { margin-top: 6px; gap: 24px; }
+  .ctrl-play { width: 52px; height: 52px; }
+}
+
+/* Responsive: Tablets & iPads (>= 680px) */
+@media (min-width: 680px) {
+  .top-bar { padding: calc(16px + var(--safe-t)) 28px 14px; }
+  .views { padding: 8px 28px calc(164px + var(--safe-b)); }
+  .quick-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .theme-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .icon-picker { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  #set-index, #set-detail, #search-form { max-width: 680px; margin-left: auto; margin-right: auto; }
+  .mini-bar, .tab-bar {
+    left: 50%; right: auto;
+    width: min(560px, calc(100% - 48px));
+    transform: translateX(-50%);
+  }
+  .np-sheet { padding: 24px 48px 32px; }
+  .np-cover-wrap { width: min(44dvh, 340px); }
+  .np-meta, .np-seek, .np-top { max-width: 560px; width: 100%; margin-left: auto; margin-right: auto; }
+}
+
+/* Responsive: Desktop & Wide Screens (>= 1080px) */
+@media (min-width: 1080px) {
+  .app-shell { max-width: 1200px; border-left: 1px solid rgba(255,255,255,0.06); border-right: 1px solid rgba(255,255,255,0.06); }
+  .quick-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .genre-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .np-cover-wrap { width: min(46dvh, 360px); }
 }
