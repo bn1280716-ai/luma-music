@@ -497,7 +497,7 @@ html, body {
   color: #fff;
 }
 
-.np-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 12px 0; overflow: hidden; }
+.np-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 12px 0; overflow: visible; }
 .np-cover-wrap { position: relative; width: min(74vw, 38dvh, 300px); aspect-ratio: 1; display: grid; place-items: center; }
 .np-cover {
   position: relative; z-index: 2;
