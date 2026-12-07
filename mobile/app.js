@@ -1017,8 +1017,49 @@ function initSettings() {
     const back = authCard.querySelector('.u066-back');
     const syncActions = document.getElementById('auth-sync-actions');
     const btnSyncNow = document.getElementById('btn-sync-now');
+    const btnSyncYt = document.getElementById('btn-sync-yt');
     const gBtn = bs[0];
     let fbAuth = null, fbDb = null, currentUser = null, unsubSnap = null, applyingRemote = false;
+    let ytAccessToken = sessionStorage.getItem('luma_yt_token') || '';
+
+    const pullYouTubeLiked = async (token) => {
+      if (!token) {
+        msg.textContent = 'Bấm Đăng xuất rồi đăng nhập lại Google để cấp quyền đọc YouTube Music.';
+        return;
+      }
+      msg.textContent = 'Đang kéo nhạc đã thích từ YouTube Music…';
+      try {
+        const res = await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet&myRating=like&maxResults=25', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const reason = err?.error?.message || `HTTP ${res.status}`;
+          msg.textContent = reason.includes('YouTube Data API')
+            ? 'Cần bật YouTube Data API v3 trên Google Cloud cho dự án gay323.'
+            : `Không kéo được từ YouTube: ${reason}`;
+          return;
+        }
+        const data = await res.json();
+        const items = (data.items || []).map((it) => ({
+          id: `yt-${it.id}`,
+          ytId: it.id,
+          title: it.snippet?.title || 'YouTube Track',
+          artist: (it.snippet?.channelTitle || 'YouTube Music').replace(/ - Topic$/i, ''),
+          dur: '',
+          thumb: `https://i.ytimg.com/vi/${it.id}/hqdefault.jpg`,
+        }));
+        if (items.length) {
+          mergeSyncPayload({ liked: items });
+          await pushCloudSync();
+          msg.textContent = `Đã kéo ${items.length} bài từ YouTube Music & đồng bộ lên đám mây!`;
+        } else {
+          msg.textContent = 'Không thấy video/nhạc đã thích trên tài khoản YouTube này.';
+        }
+      } catch {
+        msg.textContent = 'Lỗi kết nối YouTube API';
+      }
+    };
 
     bs.forEach((b) => { b.dataset.l = b.querySelector('.u066-tx').innerHTML; });
 
@@ -1095,7 +1136,13 @@ function initSettings() {
         }
         fbAuth = firebase.auth();
         fbDb = firebase.firestore();
-        fbAuth.getRedirectResult().catch(() => {});
+        fbAuth.getRedirectResult().then((res) => {
+          if (res?.credential?.accessToken) {
+            ytAccessToken = res.credential.accessToken;
+            sessionStorage.setItem('luma_yt_token', ytAccessToken);
+            pullYouTubeLiked(ytAccessToken);
+          }
+        }).catch(() => {});
         fbAuth.onAuthStateChanged(async (user) => {
           currentUser = user;
           if (unsubSnap) { unsubSnap(); unsubSnap = null; }
@@ -1124,8 +1171,14 @@ function initSettings() {
       gBtn.classList.add('busy');
       msg.textContent = 'Đang mở đăng nhập Google…';
       const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope('https://www.googleapis.com/auth/youtube.readonly');
       try {
-        await fbAuth.signInWithPopup(provider);
+        const res = await fbAuth.signInWithPopup(provider);
+        if (res?.credential?.accessToken) {
+          ytAccessToken = res.credential.accessToken;
+          sessionStorage.setItem('luma_yt_token', ytAccessToken);
+          pullYouTubeLiked(ytAccessToken);
+        }
       } catch (err) {
         if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
           fbAuth.signInWithRedirect(provider);
@@ -1141,6 +1194,44 @@ function initSettings() {
       msg.textContent = 'Đang đồng bộ hai chiều…';
       await pushCloudSync();
       msg.textContent = `Đã đồng bộ lúc ${new Date().toLocaleTimeString('vi-VN')}`;
+    });
+    if (btnSyncYt) btnSyncYt.addEventListener('click', () => pullYouTubeLiked(ytAccessToken));
+
+    const goAcc = document.getElementById('set-go-account');
+    if (goAcc) goAcc.addEventListener('click', () => {
+      window.closeSettingsCat();
+      document.querySelector('.set-cat[data-cat="account"]')?.click();
+    });
+    const plForm = document.getElementById('pl-import-form');
+    if (plForm) plForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('pl-import-input').value.trim();
+      const st = document.getElementById('pl-import-status');
+      const m = raw.match(/[?&]list=([A-Za-z0-9_-]+)/);
+      if (!m) { st.textContent = 'Link không hợp lệ — cần chứa tham số list=...'; return; }
+      st.textContent = 'Đang tải danh sách bài hát…';
+      try {
+        const res = await fetch(`https://api.piped.private.coffee/playlists/${encodeURIComponent(m[1])}`);
+        if (!res.ok) throw new Error('fetch');
+        const data = await res.json();
+        const items = (data.relatedStreams || []).filter((it) => it.url && it.url.includes('v=')).slice(0, 40).map((it) => {
+          const ytId = it.url.split('v=')[1].split('&')[0];
+          return {
+            id: `yt-${ytId}`, ytId,
+            title: it.title || 'YouTube Track',
+            artist: (it.uploaderName || 'YouTube Music').replace(/ - Topic$/i, ''),
+            dur: it.duration > 0 ? fmt(it.duration) : '',
+            thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+          };
+        });
+        if (!items.length) throw new Error('empty');
+        mergeSyncPayload({ liked: items });
+        await pushCloudSync();
+        document.getElementById('pl-import-input').value = '';
+        st.textContent = `Đã nhập ${items.length} bài từ "${data.name || 'Playlist'}" vào Thư viện!`;
+      } catch {
+        st.textContent = 'Không đọc được playlist (hãy đặt playlist ở chế độ Công khai hoặc Không công khai).';
+      }
     });
 
     back.addEventListener('click', async () => {
