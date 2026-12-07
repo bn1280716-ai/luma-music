@@ -14,26 +14,26 @@ const ICONS = [
 
 const DEMO_TRACKS = [
   {
-    id: 'yt-tuaOGid4-XM', ytId: 'tuaOGid4-XM', title: 'Giấc Mơ Khác', artist: 'Chillies', mood: 'night',
-    dur: '3:44', thumb: 'https://i.ytimg.com/vi/tuaOGid4-XM/hqdefault.jpg', lyrics: null,
+    id: 'yt-T0sHaz4H9MQ', ytId: 'T0sHaz4H9MQ', title: 'Vùng Ký Ức', artist: 'Chillies', mood: 'night',
+    dur: '5:29', thumb: 'https://i.ytimg.com/vi/T0sHaz4H9MQ/hqdefault.jpg', lyrics: null,
   },
   {
-    id: 'yt-TD7hBpbF83s', ytId: 'TD7hBpbF83s', title: 'Lạ Lùng', artist: 'Vũ.', mood: 'chill',
-    dur: '4:22', thumb: 'https://i.ytimg.com/vi/TD7hBpbF83s/hqdefault.jpg', lyrics: null,
+    id: 'yt-F5tS5m86bOI', ytId: 'F5tS5m86bOI', title: 'Lạ Lùng', artist: 'Vũ.', mood: 'chill',
+    dur: '4:22', thumb: 'https://i.ytimg.com/vi/F5tS5m86bOI/hqdefault.jpg', lyrics: null,
   },
   {
-    id: 'yt-1uoaZIWPU4M', ytId: '1uoaZIWPU4M', title: 'Những em bé Mặt Trời', artist: 'Đen', mood: 'focus',
-    dur: '4:33', thumb: 'https://i.ytimg.com/vi/1uoaZIWPU4M/hqdefault.jpg', lyrics: null,
+    id: 'yt-_UYa_kYIQxs', ytId: '_UYa_kYIQxs', title: 'Những em bé Mặt Trời', artist: 'Đen', mood: 'focus',
+    dur: '5:51', thumb: 'https://i.ytimg.com/vi/_UYa_kYIQxs/hqdefault.jpg', lyrics: null,
   },
   {
-    id: 'yt-L9igl6Q7LM4', ytId: 'L9igl6Q7LM4', title: 'SUPERCAR', artist: 'Sơn Tùng M-TP', mood: 'energy',
-    dur: '2:35', thumb: 'https://i.ytimg.com/vi/L9igl6Q7LM4/hqdefault.jpg', lyrics: null,
+    id: 'yt-KIvToUOc2Tc', ytId: 'KIvToUOc2Tc', title: 'SUPERCAR', artist: 'Sơn Tùng M-TP', mood: 'energy',
+    dur: '2:53', thumb: 'https://i.ytimg.com/vi/KIvToUOc2Tc/hqdefault.jpg', lyrics: null,
   },
 ];
 
 const audio = document.getElementById('audio');
 let ytPlayer = null;
-let ytReady = false;
+let ytReady = Boolean(window.YT && window.YT.Player);
 let pendingYtId = null;
 
 window.onYouTubeIframeAPIReady = () => {
@@ -45,26 +45,43 @@ window.onYouTubeIframeAPIReady = () => {
   }
 };
 
+// Load YouTube IFrame API AFTER callback is registered so it never races!
+if (!ytReady) {
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+
 function ensureYtPlayer(videoId) {
-  const wrap = document.getElementById('np-yt-wrap');
-  wrap.hidden = false;
   if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
     ytPlayer.loadVideoById(videoId);
+    ytPlayer.playVideo();
     return;
   }
-  if (!ytReady || !window.YT || !window.YT.Player) {
+  if (!window.YT || !window.YT.Player) {
     pendingYtId = videoId;
     return;
   }
   ytPlayer = new window.YT.Player('yt-player-host', {
     videoId,
-    playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+    width: '280',
+    height: '280',
+    playerVars: { autoplay: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, origin: location.origin },
     events: {
-      onReady: (e) => e.target.playVideo(),
+      onReady: (e) => {
+        e.target.playVideo();
+        state.ytPlaying = true;
+        updatePlayIcons();
+      },
       onStateChange: (e) => {
         state.ytPlaying = e.data === window.YT.PlayerState.PLAYING;
         updatePlayIcons();
         if (e.data === window.YT.PlayerState.ENDED) playNext();
+      },
+      onError: (e) => {
+        state.ytPlaying = false;
+        updatePlayIcons();
+        if (e.data === 101 || e.data === 150) tryEmbedFallback(currentTrack());
       },
     },
   });
@@ -252,14 +269,31 @@ function renderAllLists(mood = 'all') {
   renderTrackList('search-results', state.searchResults);
 }
 
-// Live YouTube Music Search (Piped API with CORS *)
+async function tryEmbedFallback(tr) {
+  if (!tr || tr._retried) return;
+  tr._retried = true;
+  try {
+    const q = encodeURIComponent(`${tr.title} ${tr.artist} lyrics`);
+    const res = await fetch(`https://api.piped.private.coffee/search?q=${q}&filter=videos`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const alt = (data.items || []).find((it) => it.url && it.url.includes('v=') && !it.url.includes(tr.ytId));
+    if (alt) {
+      const altId = alt.url.split('v=')[1].split('&')[0];
+      tr.ytId = altId;
+      ensureYtPlayer(altId);
+    }
+  } catch {}
+}
+
+// Live YouTube Search (filter=videos first so tracks allow embedding!)
 async function searchYouTubeMusic(query) {
   const status = document.getElementById('search-status');
   status.hidden = false;
-  status.textContent = `Đang tìm “${query}” trên YouTube Music...`;
+  status.textContent = `Đang tìm “${query}”...`;
   const endpoints = [
-    `https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=music_songs`,
     `https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=videos`,
+    `https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=music_songs`,
   ];
   for (const url of endpoints) {
     try {
