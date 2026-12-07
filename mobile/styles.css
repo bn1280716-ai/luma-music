@@ -113,7 +113,7 @@ html, body {
 
 /* Recently Played & Home Shelf Square Cards */
 .recent-card {
-  flex: 0 0 132px; display: flex; flex-direction: column; gap: 6px;
+  flex: 0 0 132px; width: 132px; max-width: 132px; display: flex; flex-direction: column; gap: 6px;
   cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; color: var(--text);
   transition: transform 0.16s ease;
 }
