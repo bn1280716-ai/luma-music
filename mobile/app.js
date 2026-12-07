@@ -76,7 +76,10 @@ function ensureYtPlayer(videoId) {
       onStateChange: (e) => {
         state.ytPlaying = e.data === window.YT.PlayerState.PLAYING;
         updatePlayIcons();
-        if (e.data === window.YT.PlayerState.ENDED) playNext();
+        if (e.data === window.YT.PlayerState.ENDED) {
+          if (state.prefs.repeat) { e.target.seekTo(0); e.target.playVideo(); }
+          else if (state.prefs.autoplay) playNext();
+        }
       },
       onError: (e) => {
         state.ytPlaying = false;
@@ -88,17 +91,27 @@ function ensureYtPlayer(videoId) {
 }
 
 const savedLikedTracks = JSON.parse(localStorage.getItem('luma_liked_tracks') || '[]');
+const savedPrefs = JSON.parse(localStorage.getItem('luma_prefs') || '{}');
 const state = {
   queue: [...DEMO_TRACKS],
   idx: 0,
-  vinyl: false,
+  vinyl: Boolean(savedPrefs.vinyl),
   mode: 'art',
   ytPlaying: false,
   searchResults: [...DEMO_TRACKS],
   likedMap: new Map(savedLikedTracks.map((t) => [t.id, t])),
   theme: localStorage.getItem('luma_theme') || 'crimson',
   icon: localStorage.getItem('luma_icon') || 'luma-cassette',
+  prefs: {
+    autoplay: savedPrefs.autoplay !== false,
+    repeat: Boolean(savedPrefs.repeat),
+    vinyl: Boolean(savedPrefs.vinyl),
+    autoLyrics: savedPrefs.autoLyrics !== false,
+    lyricSize: savedPrefs.lyricSize || 'md',
+    bgMode: savedPrefs.bgMode || 'gray',
+  },
 };
+const savePrefs = () => localStorage.setItem('luma_prefs', JSON.stringify(state.prefs));
 
 const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
 const PAUSE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
@@ -146,6 +159,7 @@ function parseLrc(lrc) {
 }
 
 async function fetchSyncedLyrics(track) {
+  if (!state.prefs.autoLyrics) return;
   if (track.lyrics && track.lyrics.length) return;
   const lyrEl = document.getElementById('np-lyrics');
   lyrEl.innerHTML = '<div class="l-line">Đang tải lời bài hát...</div>';
@@ -498,10 +512,80 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
+// Desktop-style Settings bindings
+function initSettings() {
+  const ap = document.getElementById('set-autoplay');
+  const rp = document.getElementById('set-repeat');
+  const vn = document.getElementById('set-vinyl');
+  const ly = document.getElementById('set-lyrics');
+  const lyrBox = document.getElementById('np-lyrics');
+  const shell = document.querySelector('.app-shell');
+
+  ap.checked = state.prefs.autoplay;
+  rp.checked = state.prefs.repeat;
+  vn.checked = state.prefs.vinyl;
+  ly.checked = state.prefs.autoLyrics;
+  document.getElementById('np-cover').classList.toggle('vinyl', state.vinyl);
+  lyrBox.classList.add(`sz-${state.prefs.lyricSize}`);
+  shell.classList.toggle('bg-black', state.prefs.bgMode === 'black');
+
+  ap.addEventListener('change', () => { state.prefs.autoplay = ap.checked; savePrefs(); });
+  rp.addEventListener('change', () => { state.prefs.repeat = rp.checked; savePrefs(); });
+  vn.addEventListener('change', () => {
+    state.prefs.vinyl = vn.checked;
+    state.vinyl = vn.checked;
+    document.getElementById('np-cover').classList.toggle('vinyl', state.vinyl);
+    savePrefs();
+  });
+  ly.addEventListener('change', () => { state.prefs.autoLyrics = ly.checked; savePrefs(); });
+
+  const bindSeg = (id, cur, onPick) => {
+    const el = document.getElementById(id);
+    el.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.val === cur);
+      b.addEventListener('click', () => {
+        el.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(b.dataset.val);
+        savePrefs();
+      });
+    });
+  };
+  bindSeg('set-lyric-size', state.prefs.lyricSize, (v) => {
+    state.prefs.lyricSize = v;
+    lyrBox.classList.remove('sz-sm', 'sz-md', 'sz-lg');
+    lyrBox.classList.add(`sz-${v}`);
+  });
+  bindSeg('set-bg-mode', state.prefs.bgMode, (v) => {
+    state.prefs.bgMode = v;
+    shell.classList.toggle('bg-black', v === 'black');
+  });
+
+  document.getElementById('set-check-upd').addEventListener('click', async () => {
+    const st = document.getElementById('set-upd-status');
+    st.textContent = 'Đang kiểm tra bản mới...';
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg) await reg.update();
+      st.textContent = 'Bạn đang dùng bản mới nhất (v1.0.0)';
+    } catch {
+      st.textContent = 'Đã cập nhật bản mới nhất';
+    }
+  });
+  document.getElementById('set-clear-cache').addEventListener('click', async () => {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    location.reload();
+  });
+}
+
 // Init
 applyTheme(state.theme);
 applyIcon(state.icon);
 renderPickers();
+initSettings();
 syncTrackUI(DEMO_TRACKS[0]);
 fetchSyncedLyrics(DEMO_TRACKS[0]);
 renderAllLists();

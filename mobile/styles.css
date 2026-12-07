@@ -31,7 +31,8 @@ html, body {
   box-shadow: 0 0 80px rgba(0,0,0,0.75);
 }
 
-/* Header */
+.app-shell.bg-black { background: #000000; }
+.app-shell.bg-black .np-sheet { background: #000000; }
 .top-bar {
   padding: calc(14px + var(--safe-t)) 18px 12px;
   display: flex;
@@ -143,7 +144,70 @@ html, body {
   margin-bottom: 14px; cursor: pointer;
 }
 
-/* Settings */
+/* Settings (Luma Desktop grouped rows + toggles + segmented pills) */
+.set-group-lbl {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--dim); margin: 18px 4px 8px;
+}
+.set-group-lbl:first-child { margin-top: 4px; }
+.set-group {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.set-row:last-child { border-bottom: 0; }
+.set-pad { padding: 12px; }
+.set-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.set-txt strong { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+.set-txt span { font-size: 0.76rem; color: var(--dim); line-height: 1.35; }
+
+/* Luma Desktop Toggle Switch */
+.sw { position: relative; width: 44px; height: 25px; flex-shrink: 0; cursor: pointer; }
+.sw input { opacity: 0; width: 0; height: 0; }
+.sw span {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.22s ease;
+}
+.sw span::before {
+  content: ""; position: absolute; left: 3px; top: 3px;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sw input:checked + span { background: var(--accent); }
+.sw input:checked + span::before { transform: translateX(19px); }
+
+/* Segmented Control (Luma Desktop style) */
+.seg-ctrl {
+  display: inline-flex; padding: 3px; border-radius: 999px; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.seg-ctrl button {
+  border: 0; background: transparent; color: var(--dim);
+  padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.seg-ctrl button.active { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+.set-pill-btn {
+  padding: 7px 13px; border-radius: 999px; flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.08); color: #fff;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+}
+.set-pill-btn:active { transform: scale(0.95); }
+
+.np-lyrics.sz-sm .l-line { font-size: 1.08rem; }
+.np-lyrics.sz-md .l-line { font-size: 1.35rem; }
+.np-lyrics.sz-lg .l-line { font-size: 1.68rem; }
+
 .theme-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .icon-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .ic-cell {

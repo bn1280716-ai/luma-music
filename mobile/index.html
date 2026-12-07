@@ -66,18 +66,74 @@
         <div class="quick-list" id="liked-list"></div>
       </section>
 
-      <!-- SETTINGS TAB -->
+      <!-- SETTINGS TAB (Luma Desktop grouped architecture) -->
       <section class="view" id="view-settings">
-        <h2 class="sec-title">Chủ đề giao diện</h2>
-        <div class="theme-picker" id="settings-themes"></div>
+        <div class="set-group-lbl">PHÁT NHẠC</div>
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-txt"><strong>Tự động phát tiếp</strong><span>Chuyển sang bài tiếp theo khi hết bài</span></div>
+            <label class="sw"><input type="checkbox" id="set-autoplay" checked /><span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-txt"><strong>Lặp lại 1 bài</strong><span>Phát lại bài hiện tại liên tục</span></div>
+            <label class="sw"><input type="checkbox" id="set-repeat" /><span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-txt"><strong>Đĩa than xoay</strong><span>Hiển thị bìa đĩa tròn xoay trong Now Playing</span></div>
+            <label class="sw"><input type="checkbox" id="set-vinyl" /><span></span></label>
+          </div>
+        </div>
 
-        <h2 class="sec-title">Biểu tượng ứng dụng (7 mẫu)</h2>
-        <div class="icon-picker" id="settings-icons"></div>
+        <div class="set-group-lbl">LỜI BÀI HÁT</div>
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-txt"><strong>Tự tải lời đồng bộ</strong><span>Tự động tìm lời karaoke theo nhịp bài hát</span></div>
+            <label class="sw"><input type="checkbox" id="set-lyrics" checked /><span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-txt"><strong>Cỡ chữ lời</strong><span>Tùy chỉnh độ lớn lời trong Now Playing</span></div>
+            <div class="seg-ctrl" id="set-lyric-size">
+              <button type="button" data-val="sm">Nhỏ</button>
+              <button type="button" data-val="md" class="active">Vừa</button>
+              <button type="button" data-val="lg">Lớn</button>
+            </div>
+          </div>
+        </div>
 
-        <h2 class="sec-title">Cài lên màn hình chính</h2>
-        <div class="guide-card">
-          <p><strong>iPhone (Safari):</strong> Bấm nút <em>Chia sẻ</em> → chọn <em>Thêm vào MH chính</em>.</p>
-          <p><strong>Android (Chrome):</strong> Bấm nút <em>Cài App</em> ở góc trên hoặc menu ⋮ → <em>Cài đặt ứng dụng</em>.</p>
+        <div class="set-group-lbl">GIAO DIỆN &amp; CHỦ ĐỀ</div>
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-txt"><strong>Tông nền</strong><span>Chọn nền đen xám dịu mắt hoặc đen tuyền</span></div>
+            <div class="seg-ctrl" id="set-bg-mode">
+              <button type="button" data-val="gray" class="active">Đen xám</button>
+              <button type="button" data-val="black">Đen tuyền</button>
+            </div>
+          </div>
+          <div class="set-pad">
+            <div class="theme-picker" id="settings-themes"></div>
+          </div>
+        </div>
+
+        <div class="set-group-lbl">BIỂU TƯỢNG ỨNG DỤNG (7 MẪU)</div>
+        <div class="set-group">
+          <div class="set-pad">
+            <div class="icon-picker" id="settings-icons"></div>
+          </div>
+        </div>
+
+        <div class="set-group-lbl">ỨNG DỤNG &amp; CẬP NHẬT</div>
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-txt"><strong>Luma Mobile v1.0.0</strong><span id="set-upd-status">Đã cập nhật bản mới nhất</span></div>
+            <button type="button" class="set-pill-btn" id="set-check-upd">Kiểm tra</button>
+          </div>
+          <div class="set-row">
+            <div class="set-txt"><strong>Bộ nhớ đệm</strong><span>Làm mới dữ liệu &amp; cache giao diện</span></div>
+            <button type="button" class="set-pill-btn" id="set-clear-cache">Xóa cache</button>
+          </div>
+          <div class="set-row">
+            <div class="set-txt"><strong>Cài lên màn hình chính</strong><span>Safari: Chia sẻ → Thêm vào MH chính · Android: menu ⋮ → Cài đặt</span></div>
+          </div>
         </div>
       </section>
     </main>
