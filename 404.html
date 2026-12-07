@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Đang chuyển hướng tới Luma Mobile...</title>
+  <script>
+    const p = location.pathname.toLowerCase();
+    if (p.includes('mobile')) {
+      location.replace('/luma-music/mobile/');
+    } else {
+      location.replace('/luma-music/');
+    }
+  </script>
+  <meta http-equiv="refresh" content="0; url=/luma-music/mobile/" />
+</head>
+<body style="background:#111216;color:#fff;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
+  <a href="/luma-music/mobile/" style="color:#ff3b6b;font-size:18px">Mở Luma Mobile →</a>
+</body>
+</html>
