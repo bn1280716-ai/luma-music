@@ -337,6 +337,15 @@ html, body {
 .u066.is-done .u066-back { opacity: 1; transform: none; pointer-events: auto; }
 .u066-msg:empty { min-height: 0; margin: 0; }
 .u066-msg { margin: 2px 0 4px; font-size: 13px; font-weight: 600; color: var(--dim); text-align: center; min-height: 20px; }
+.auth-form { display: flex; gap: 8px; margin: 4px 0 10px; }
+.auth-form input {
+  flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.28);
+  color: #fff; font-size: 0.84rem; outline: none;
+}
+.auth-sync-actions { display: flex; justify-content: center; margin: 6px 0 12px; }
+.sync-row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.u066.is-pick .sync-row-btns { opacity: 0; pointer-events: none; }
 
 .np-lyrics.sz-sm .l-line { font-size: 1.08rem; }
 .np-lyrics.sz-md .l-line { font-size: 1.35rem; }

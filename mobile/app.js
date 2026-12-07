@@ -371,6 +371,7 @@ async function searchYouTubeMusic(query) {
 function renderPickers() {
   const buildThemes = (id) => {
     const el = document.getElementById(id);
+    if (!el) return;
     el.innerHTML = THEMES.map((t) => `
       <div class="theme-tile${t.id === state.theme ? ' active' : ''}" data-id="${t.id}">
         <div class="swatch" style="background:linear-gradient(135deg,${t.a},${t.b})"></div>
@@ -378,7 +379,6 @@ function renderPickers() {
       </div>`).join('');
     el.querySelectorAll('.theme-tile').forEach((card) => card.addEventListener('click', () => applyTheme(card.dataset.id)));
   };
-  buildThemes('home-themes');
   buildThemes('settings-themes');
 
   const icEl = document.getElementById('settings-icons');
@@ -649,9 +649,10 @@ function updateSettingsSummaries() {
   if (sLyrics) sLyrics.textContent = `${state.prefs.autoLyrics ? 'Đồng bộ' : 'Tắt'} · Cỡ ${szMap[state.prefs.lyricSize] || 'Vừa'}`;
   if (sBg) sBg.textContent = state.prefs.bgMode === 'black' ? 'Đen tuyền' : 'Đen xám';
   const n = state.likedMap.size;
+  const r = recentTracks.length;
   const auth = JSON.parse(localStorage.getItem('luma_auth') || 'null');
-  if (sLikes) sLikes.textContent = auth ? `${auth.provider} · ${n} bài yêu thích` : `${n} bài yêu thích`;
-  if (accLikes) accLikes.textContent = `${n} bài hát yêu thích đang lưu trên thiết bị`;
+  if (sLikes) sLikes.textContent = auth ? `${auth.user} (${auth.provider}) · ${n} thích` : `${n} thích · ${r} đã nghe`;
+  if (accLikes) accLikes.textContent = `${n} bài yêu thích · ${r} bài nghe gần đây`;
 }
 
 function initSettings() {
@@ -799,70 +800,189 @@ function initSettings() {
     if (t) t.click();
   }
 
-  // Lucian #066 Account Sign-In Card interaction
+  // Real Cloud Sync (GitHub Private Gist + Sync Code + Google GIS hook)
   const authCard = document.getElementById('u066-auth');
   if (authCard) {
     const its = [...authCard.querySelectorAll('.u066-it')];
     const bs = its.map((it) => it.querySelector('.u066-b'));
     const msg = authCard.querySelector('.u066-msg');
     const back = authCard.querySelector('.u066-back');
-    const mail = authCard.querySelector('.u066-mail');
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let busy = false, timer = 0;
+    const tokenForm = document.getElementById('auth-token-form');
+    const tokenInput = document.getElementById('auth-token-input');
+    const syncActions = document.getElementById('auth-sync-actions');
+    const btnSyncNow = document.getElementById('btn-sync-now');
+    let pendingProvider = null;
 
     bs.forEach((b) => { b.dataset.l = b.querySelector('.u066-tx').innerHTML; });
 
-    const setConnected = (idx) => {
+    const mergeSyncPayload = (remote) => {
+      if (!remote || typeof remote !== 'object') return;
+      if (Array.isArray(remote.liked)) {
+        remote.liked.forEach((t) => { if (t?.id) state.likedMap.set(t.id, t); });
+        localStorage.setItem('luma_liked_tracks', JSON.stringify([...state.likedMap.values()]));
+      }
+      if (Array.isArray(remote.recent)) {
+        const seen = new Set();
+        recentTracks = [...recentTracks, ...remote.recent].filter((t) => {
+          if (!t?.id || seen.has(t.id)) return false;
+          seen.add(t.id); return true;
+        }).slice(0, 15);
+        localStorage.setItem('luma_recent_tracks', JSON.stringify(recentTracks));
+      }
+      syncLikeUI();
+      renderAllLists();
+      renderRecentShelf();
+      updateSettingsSummaries();
+    };
+
+    const syncWithGitHub = async (token, gistId) => {
+      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+      let id = gistId;
+      if (!id) {
+        const listRes = await fetch('https://api.github.com/gists?per_page=30', { headers });
+        if (listRes.ok) {
+          const gists = await listRes.json();
+          const found = gists.find((g) => g.files && g.files['luma-music-sync.json']);
+          if (found) id = found.id;
+        }
+      }
+      if (id) {
+        const gRes = await fetch(`https://api.github.com/gists/${id}`, { headers });
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          const raw = gData.files?.['luma-music-sync.json']?.content;
+          if (raw) { try { mergeSyncPayload(JSON.parse(raw)); } catch {} }
+        }
+      }
+      const payload = JSON.stringify({
+        updatedAt: Date.now(),
+        liked: [...state.likedMap.values()],
+        recent: recentTracks,
+        prefs: state.prefs,
+      }, null, 2);
+      const url = id ? `https://api.github.com/gists/${id}` : 'https://api.github.com/gists';
+      const res = await fetch(url, {
+        method: id ? 'PATCH' : 'POST',
+        headers,
+        body: JSON.stringify({ description: 'Luma Music Cloud Sync', public: false, files: { 'luma-music-sync.json': { content: payload } } }),
+      });
+      if (!res.ok) throw new Error('Không thể ghi Gist (cần quyền gist)');
+      const saved = await res.json();
+      return saved.id;
+    };
+
+    const setConnected = (idx, user, email) => {
       const b = bs[idx];
       if (!b) return;
       authCard.classList.add('is-pick', 'is-done');
       its.forEach((it, k) => { if (k !== idx) { it.classList.add('gone'); it.querySelector('button').tabIndex = -1; } });
       b.classList.remove('busy');
       b.classList.add('ok');
-      b.querySelector('.u066-tx').innerHTML = `Đã kết nối ${b.dataset.p}<small>${b.dataset.a}</small>`;
-      msg.textContent = `Đã liên kết tài khoản ${b.dataset.p}`;
+      b.querySelector('.u066-tx').innerHTML = `${user}<small>${email || b.dataset.p}</small>`;
+      tokenForm.hidden = true;
+      syncActions.hidden = false;
       back.tabIndex = 0;
-      mail.tabIndex = -1;
     };
 
     const savedAuth = JSON.parse(localStorage.getItem('luma_auth') || 'null');
-    if (savedAuth) {
+    if (savedAuth && savedAuth.token) {
       const idx = bs.findIndex((b) => b.dataset.p === savedAuth.provider);
-      if (idx >= 0) setConnected(idx);
+      if (idx >= 0) {
+        setConnected(idx, savedAuth.user, savedAuth.account);
+        msg.textContent = 'Đã kết nối đám mây GitHub';
+      }
     }
 
     bs.forEach((b, i) => {
       b.addEventListener('click', () => {
-        if (busy || b.classList.contains('ok')) return;
-        busy = true;
-        authCard.classList.add('is-pick');
-        its.forEach((it, k) => { if (k !== i) { it.classList.add('gone'); it.querySelector('button').tabIndex = -1; } });
-        b.classList.add('busy');
-        b.setAttribute('aria-busy', 'true');
-        msg.textContent = `Đang mở ${b.dataset.p}…`;
-        mail.tabIndex = -1;
-        timer = setTimeout(() => {
-          busy = false;
-          b.removeAttribute('aria-busy');
-          setConnected(i);
-          localStorage.setItem('luma_auth', JSON.stringify({ provider: b.dataset.p, account: b.dataset.a }));
-          updateSettingsSummaries();
-        }, rm ? 250 : 1200);
+        if (b.classList.contains('ok')) return;
+        pendingProvider = b.dataset.p;
+        if (pendingProvider === 'GitHub') {
+          tokenInput.placeholder = 'Dán GitHub Personal Access Token (quyền gist)...';
+          tokenForm.hidden = false;
+          tokenInput.focus();
+          msg.textContent = 'Tạo token tại github.com/settings/tokens (tích quyền gist)';
+        } else {
+          tokenForm.hidden = true;
+          msg.textContent = 'Google Sign-In cần cấu hình Google OAuth Client ID cho tên miền này.';
+        }
       });
     });
 
+    tokenForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = tokenInput.value.trim();
+      if (!token || pendingProvider !== 'GitHub') return;
+      const idx = bs.findIndex((b) => b.dataset.p === 'GitHub');
+      const b = bs[idx];
+      authCard.classList.add('is-pick');
+      its.forEach((it, k) => { if (k !== idx) it.classList.add('gone'); });
+      b.classList.add('busy');
+      msg.textContent = 'Đang xác thực với GitHub…';
+      try {
+        const uRes = await fetch('https://api.github.com/user', { headers: { Authorization: `Bearer ${token}` } });
+        if (!uRes.ok) throw new Error('Token không hợp lệ hoặc đã hết hạn');
+        const user = await uRes.json();
+        msg.textContent = 'Đang đồng bộ danh sách nhạc…';
+        const gistId = await syncWithGitHub(token, null);
+        const authObj = { provider: 'GitHub', user: user.name || user.login, account: `@${user.login}`, token, gistId };
+        localStorage.setItem('luma_auth', JSON.stringify(authObj));
+        tokenInput.value = '';
+        setConnected(idx, authObj.user, authObj.account);
+        msg.textContent = `Đã đồng bộ thật (${state.likedMap.size} thích · ${recentTracks.length} đã nghe)`;
+        updateSettingsSummaries();
+      } catch (err) {
+        authCard.classList.remove('is-pick');
+        its.forEach((it) => it.classList.remove('gone'));
+        b.classList.remove('busy');
+        msg.textContent = err.message || 'Đăng nhập thất bại';
+      }
+    });
+
+    btnSyncNow.addEventListener('click', async () => {
+      const a = JSON.parse(localStorage.getItem('luma_auth') || 'null');
+      if (!a?.token) return;
+      msg.textContent = 'Đang đồng bộ hai chiều…';
+      try {
+        const gistId = await syncWithGitHub(a.token, a.gistId);
+        a.gistId = gistId;
+        localStorage.setItem('luma_auth', JSON.stringify(a));
+        msg.textContent = `Đồng bộ xong lúc ${new Date().toLocaleTimeString('vi-VN')}`;
+      } catch (err) {
+        msg.textContent = err.message || 'Lỗi đồng bộ';
+      }
+    });
+
     back.addEventListener('click', () => {
-      clearTimeout(timer); busy = false;
       localStorage.removeItem('luma_auth');
       authCard.classList.remove('is-pick', 'is-done');
       its.forEach((it, k) => { it.classList.remove('gone'); it.style.setProperty('--i', k); });
       bs.forEach((b) => { b.classList.remove('busy', 'ok'); b.tabIndex = 0; b.querySelector('.u066-tx').innerHTML = b.dataset.l; });
-      mail.tabIndex = 0; back.tabIndex = -1; msg.textContent = '';
+      syncActions.hidden = true; tokenForm.hidden = true; back.tabIndex = -1; msg.textContent = '';
       updateSettingsSummaries();
     });
 
-    mail.addEventListener('click', () => {
-      msg.textContent = 'Nhập email sẽ khả dụng khi mở đồng bộ đám mây';
+    document.getElementById('btn-export-code').addEventListener('click', async () => {
+      const raw = JSON.stringify({ liked: [...state.likedMap.values()], recent: recentTracks });
+      const code = btoa(unescape(encodeURIComponent(raw)));
+      try {
+        await navigator.clipboard.writeText(code);
+        msg.textContent = 'Đã sao chép mã đồng bộ — dán sang máy khác để nhập!';
+      } catch {
+        prompt('Sao chép mã đồng bộ này:', code);
+      }
+    });
+
+    document.getElementById('btn-import-code').addEventListener('click', () => {
+      const code = prompt('Dán mã đồng bộ từ thiết bị khác:');
+      if (!code) return;
+      try {
+        const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        mergeSyncPayload(data);
+        msg.textContent = `Đã nhập thành công (${state.likedMap.size} thích · ${recentTracks.length} đã nghe)`;
+      } catch {
+        msg.textContent = 'Mã đồng bộ không hợp lệ';
+      }
     });
   }
 }
