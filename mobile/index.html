@@ -282,16 +282,10 @@
           <div class="set-panel" data-panel="account" hidden>
             <div class="u066" id="u066-auth">
               <h3>Đồng bộ tài khoản</h3>
-              <p>Đăng nhập thật để đồng bộ nhạc đã nghe &amp; yêu thích giữa các thiết bị</p>
+              <p>Đăng nhập 1 chạm để tự động đồng bộ nhạc đã nghe &amp; yêu thích giữa mọi thiết bị</p>
               <div class="u066-list">
-                <div class="u066-it" style="--i:0"><div><button class="u066-b" type="button" style="--bg:#1d1f29;--fg:#f4f4f8;--bd:inset 0 0 0 1.5px rgba(255,255,255,.14)" data-p="GitHub"><span class="u066-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></span><span class="u066-tx">Đồng bộ qua GitHub Cloud<small>Miễn phí · Lưu riêng tư trên Gist</small></span><span class="u066-st" aria-hidden="true"><i></i><svg viewBox="0 0 22 22"><path d="M5 11.5l4 4L17 7"/></svg></span></button></div></div>
-                <div class="u066-it" style="--i:1"><div><button class="u066-b" type="button" style="--bg:#f4f4f8;--fg:#0d0e13" data-p="Google"><span class="u066-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.6z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg></span><span class="u066-tx">Đăng nhập Google (YouTube)<small>Cần Google OAuth Client ID</small></span><span class="u066-st" aria-hidden="true"><i></i><svg viewBox="0 0 22 22"><path d="M5 11.5l4 4L17 7"/></svg></span></button></div></div>
+                <div class="u066-it" style="--i:0"><div><button class="u066-b" type="button" style="--bg:#f4f4f8;--fg:#0d0e13" data-p="Google"><span class="u066-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.6z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg></span><span class="u066-tx">Tiếp tục với Google<small>1 chạm · Tự đồng bộ đám mây</small></span><span class="u066-st" aria-hidden="true"><i></i><svg viewBox="0 0 22 22"><path d="M5 11.5l4 4L17 7"/></svg></span></button></div></div>
               </div>
-
-              <form id="auth-token-form" class="auth-form" hidden>
-                <input id="auth-token-input" type="password" placeholder="Dán GitHub Token (quyền gist)..." autocomplete="off" />
-                <button type="submit" class="set-pill-btn">Kết nối</button>
-              </form>
 
               <p class="u066-msg" aria-live="polite"></p>
 
@@ -299,12 +293,12 @@
                 <button type="button" class="set-pill-btn" id="btn-sync-now">Đồng bộ ngay</button>
               </div>
 
-              <div class="u066-or">hoặc chuyển nhanh</div>
+              <div class="u066-or">hoặc chuyển nhanh không cần tài khoản</div>
               <div class="sync-row-btns">
                 <button class="u066-mail" type="button" id="btn-export-code">Chép mã đồng bộ</button>
                 <button class="u066-mail" type="button" id="btn-import-code">Nhập mã</button>
               </div>
-              <button class="u066-back" type="button" tabindex="-1">Đăng xuất / Đổi tài khoản</button>
+              <button class="u066-back" type="button" tabindex="-1">Đăng xuất</button>
             </div>
 
             <div class="set-group-lbl" style="margin-top:16px">DỮ LIỆU CỤC BỘ</div>
@@ -483,6 +477,9 @@
   </div>
 
   <audio id="audio" preload="metadata"></audio>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
