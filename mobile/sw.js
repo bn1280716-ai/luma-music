@@ -1,11 +1,11 @@
-const CACHE = 'luma-mobile-v30';
+const CACHE = 'luma-mobile-v31';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=30',
-  './app.js?v=30',
+  './styles.css?v=31',
+  './app.js?v=31',
   './manifest.webmanifest',
-  './assets/icons/luma-cassette.png',
+  './assets/icons/luma-mochy.png',
 ];
 
 self.addEventListener('install', (e) => {

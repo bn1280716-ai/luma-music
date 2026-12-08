@@ -357,8 +357,10 @@ function renderTrackList(containerId, list) {
     return;
   }
   const curId = currentTrack().id;
+  const ranked = containerId === 'quick-list';
   el.innerHTML = list.map((tr, i) => `
     <div class="track-row${tr.id === curId ? ' playing' : ''}" data-i="${i}">
+      ${ranked ? `<span class="tr-rank">${i + 1}</span>` : ''}
       <div class="tr-art" style="background:${tr.grad || '#1a1b22'}">${tr.thumb ? `<img src="${tr.thumb}" alt="" loading="lazy" />` : (tr.title[0] || 'L')}</div>
       <div class="tr-meta"><strong>${tr.title}</strong><span>${tr.artist}</span></div>
       <span class="tr-dur">${tr.dur || ''}</span>
@@ -478,18 +480,66 @@ function renderPickers() {
   icEl.querySelectorAll('.ic-cell').forEach((btn) => btn.addEventListener('click', () => applyIcon(btn.dataset.id)));
 }
 
-// Tabs + Liquid Glass sliding lens
+// Tabs + ZYX/Apple Music 3-Tab Pill sliding lens + Detached Search FAB
 const tabLens = document.getElementById('tab-lens');
-document.querySelectorAll('.tab').forEach((tab, idx) => {
+document.querySelectorAll('.tab').forEach((tab) => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     tab.classList.add('active');
     document.getElementById(`view-${tab.dataset.tab}`).classList.add('active');
-    if (tabLens) tabLens.style.transform = `translateX(${idx * 100}%)`;
+    const idx = Number(tab.dataset.idx);
+    if (tabLens) {
+      tabLens.style.opacity = idx < 3 ? '1' : '0';
+      if (idx < 3) tabLens.style.transform = `translateX(${idx * 100}%)`;
+    }
     if (tab.dataset.tab === 'settings' && typeof window.closeSettingsCat === 'function') window.closeSettingsCat();
   });
 });
+
+// Dynamic Time Greeting + ZYX Quick Grid + Chart Period Switcher
+(function initZyxHome() {
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Chào buổi sáng' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+  const el = document.getElementById('zyx-greet');
+  if (el) el.textContent = g;
+
+  const box = document.getElementById('zyx-genre-cards');
+  if (box) {
+    const thumbs = DEMO_TRACKS.map((t) => t.thumb);
+    box.innerHTML = HOME_GENRES.slice(0, 5).map((item, i) => `
+      <button type="button" class="zq-card" data-gid="${item.id}">
+        <div class="zq-art"><img src="${thumbs[i % thumbs.length]}" alt="" /></div>
+        <div class="zq-txt"><strong>${item.name}</strong><span>${item.sub}</span></div>
+      </button>`).join('');
+    box.querySelectorAll('.zq-card').forEach((c) => {
+      c.addEventListener('click', () => {
+        const gObj = HOME_GENRES.find((x) => x.id === c.dataset.gid);
+        if (gObj) loadHomeCategory(gObj.id, gObj.name, gObj.q);
+      });
+    });
+  }
+
+  document.getElementById('open-fx-btn')?.addEventListener('click', () => {
+    setLiveFx(LIVE_MODES[(LIVE_MODES.indexOf(liveMode) + 1) % LIVE_MODES.length]);
+  });
+  document.querySelectorAll('#zyx-home-seg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#zyx-home-seg button').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      if (b.dataset.hseg === 'trending') loadHomeCategory('vpop', 'Thịnh hành', 'top vpop hits official mv');
+      else loadHomeCategory('all', 'Thịnh hành', '');
+    });
+  });
+  const periodQ = { week: 'nhạc trẻ việt nam mới nhất tuần này official mv', month: 'top vpop hot nhất tháng này official mv', year: 'top bài hát việt nam hay nhất official mv' };
+  document.querySelectorAll('#zyx-period-row button').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#zyx-period-row button').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      loadHomeCategory(`chart-${b.dataset.p}`, 'Thịnh hành', periodQ[b.dataset.p]);
+    });
+  });
+})();
 
 function recordRecent(tr) {
   if (!tr || !tr.id) return;
@@ -875,7 +925,7 @@ document.getElementById('zv-arc-svg')?.addEventListener('click', (e) => {
 // ZYX Live Ambient Canvas (Smoke, Sakura, Snow, Aurora, Rain, Starry)
 const LIVE_MODES = ['smoke', 'sakura', 'snow', 'aurora', 'rain', 'starry', 'off'];
 const LIVE_NAMES = { smoke: 'Khói', sakura: 'Hoa anh đào', snow: 'Tuyết rơi', aurora: 'Cực quang', rain: 'Mưa đêm', starry: 'Sao đêm', off: 'Tắt' };
-let liveMode = localStorage.getItem('luma_live_fx') || 'smoke';
+let liveMode = localStorage.getItem('luma_live_fx') || 'aurora';
 function setLiveFx(m) {
   liveMode = LIVE_MODES.includes(m) ? m : 'smoke';
   localStorage.setItem('luma_live_fx', liveMode);
