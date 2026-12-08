@@ -503,10 +503,8 @@ function renderSquareShelf(containerId, list) {
 }
 
 function renderRecentShelf() {
-  const shelf = document.getElementById('recent-shelf');
-  if (!shelf) return;
-  shelf.hidden = recentTracks.length === 0;
-  if (recentTracks.length) renderSquareShelf('recent-cards', recentTracks);
+  const list = recentTracks.length ? recentTracks : DEMO_TRACKS;
+  renderSquareShelf('recent-cards', list);
 }
 
 async function fetchLiveTracks(query, limit = 10) {

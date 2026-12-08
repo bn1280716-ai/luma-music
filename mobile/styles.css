@@ -482,8 +482,8 @@ html, body {
   -webkit-backdrop-filter: blur(5px);
 }
 .mode-pill {
-  padding: 6px 15px; border-radius: 999px; border: 1px solid transparent;
-  background: transparent; color: rgba(240,242,255,0.65); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+  background: transparent; color: rgba(240,242,255,0.65); font-size: 0.76rem; font-weight: 700; cursor: pointer;
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .mode-pill.active {
@@ -760,20 +760,22 @@ html, body {
 
 /* ===== MOCHY MUSIC 8.5.x DESIGN SYSTEM & 4 PLAYER STYLES ===== */
 .mochy-hero {
-  position: relative; width: 100%; min-height: 270px; border-radius: 26px;
-  overflow: hidden; margin-bottom: 16px;
-  display: flex; align-items: flex-end;
-  background: #121318; border: 1px solid rgba(255,255,255,0.08);
+  position: relative; width: calc(100% + 36px); margin: -6px -18px 12px;
+  min-height: 340px; border-radius: 0; overflow: hidden;
+  display: flex; align-items: flex-end; background: #000;
 }
 .mochy-hero-bg {
   position: absolute; inset: 0; background-size: cover; background-position: center;
-  transform: scale(1.06); transition: background-image 0.45s ease;
+  transform: scale(1.42); transition: background-image 0.45s ease;
 }
 .mochy-hero-bg::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.35) 52%, rgba(0,0,0,0.95) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.08) 32%, rgba(0,0,0,0.55) 68%, #000000 100%);
 }
-.mochy-hero-content { position: relative; z-index: 2; padding: 20px; width: 100%; }
+.mochy-hero-content { position: relative; z-index: 2; padding: 20px 18px 16px; width: 100%; }
+@media (min-width: 768px) {
+  .mochy-hero { width: 100%; margin: 0 0 18px; min-height: 310px; border-radius: 26px; }
+}
 .mochy-eyebrow { display: inline-block; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.72); margin-bottom: 4px; }
 .mochy-hero-content h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 3px; }
 .mochy-hero-content p { font-size: 0.86rem; color: rgba(255,255,255,0.74); margin-bottom: 14px; }
@@ -829,8 +831,30 @@ html, body {
 .st-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .mochy-stat-card strong { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; }
 
-/* Mochy Now Playing Main Style Enhancements */
-.np-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Mochy Now Playing Main Style — Full-bleed edge-to-edge top artwork melting into OLED black */
+@media (max-width: 559px) {
+  .np-sheet.style-main { padding-top: 0; background: #000; }
+  .np-sheet.style-main .np-bg { opacity: 0.25; }
+  .np-sheet.style-main .np-top {
+    position: absolute; top: calc(14px + var(--safe-t)); left: 16px; right: 16px; z-index: 10; margin: 0;
+  }
+  .np-sheet.style-main:not(.mode-side) .np-stage {
+    margin: 0 -22px 10px; flex: 1; width: calc(100% + 44px); overflow: hidden;
+  }
+  .np-sheet.style-main:not(.mode-side) .np-cover-wrap {
+    width: 100%; height: 100%; aspect-ratio: auto;
+  }
+  .np-sheet.style-main:not(.mode-side) .np-cover {
+    border-radius: 0; box-shadow: none;
+  }
+  .np-sheet.style-main:not(.mode-side) .np-cover::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, transparent 28%, rgba(0,0,0,0.5) 72%, #000 100%);
+  }
+  .np-sheet.style-main.mode-side { padding-top: calc(68px + var(--safe-t)); }
+}
+.np-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.np-title-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .codec-badge {
   padding: 2px 7px; border-radius: 6px; font-size: 0.64rem; font-weight: 700;
   letter-spacing: 0.03em; color: rgba(255,255,255,0.86);
