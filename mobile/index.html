@@ -31,8 +31,38 @@
 
     <!-- Scrollable Pages -->
     <main class="views">
-      <!-- HOME TAB -->
+      <!-- HOME TAB (Mochy Music 8.5.x Full-Bleed Hero + Liked Card + Shelves) -->
       <section class="view active" id="view-home">
+        <div class="mochy-hero" id="mochy-hero">
+          <div class="mochy-hero-bg" id="mochy-hero-bg"></div>
+          <div class="mochy-hero-content">
+            <span class="mochy-eyebrow">Nghe nhiều nhất</span>
+            <h1 id="hero-title">Vùng Ký Ức</h1>
+            <p id="hero-artist">Chillies</p>
+            <div class="mochy-hero-actions">
+              <button type="button" class="mochy-play-pill" id="hero-play-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>Phát</span>
+              </button>
+              <button type="button" class="mochy-ghost-pill" id="hero-styles-btn">Kiểu trình phát</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Nghe gần đây ›</h2>
+        </div>
+        <div class="card-scroll" id="mochy-recent-row">
+          <button type="button" class="recent-card liked-hero-card" id="open-liked-card">
+            <div class="recent-art liked-art-box">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </div>
+            <strong>Yêu thích</strong>
+            <span id="liked-card-count">0 bài hát</span>
+          </button>
+          <div class="recent-inline" id="recent-cards"></div>
+        </div>
+
         <div class="mood-row" id="mood-row">
           <button class="chip active" data-mood="all">Tất cả</button>
           <button class="chip" data-mood="vpop">V-Pop</button>
@@ -49,10 +79,7 @@
         </div>
         <div class="quick-list" id="quick-list"></div>
 
-        <div id="recent-shelf" hidden>
-          <h2 class="sec-title">Nghe gần đây</h2>
-          <div class="card-scroll" id="recent-cards"></div>
-        </div>
+        <div id="recent-shelf" hidden></div>
 
         <h2 class="sec-title">Thịnh hành hôm nay</h2>
         <div class="card-scroll" id="trending-cards"></div>
@@ -91,9 +118,50 @@
         <div class="quick-list" id="search-results"></div>
       </section>
 
-      <!-- LIBRARY TAB -->
+      <!-- LIBRARY TAB (Mochy Music 8.5.x Library + Provider Import Banner + 2x2 Stats) -->
       <section class="view" id="view-library">
-        <h2 class="sec-title">Yêu thích của bạn</h2>
+        <h1 class="lib-head">Thư viện</h1>
+        <div class="lib-search-box">
+          <input id="lib-search" type="search" placeholder="Tìm bất cứ gì trong thư viện..." autocomplete="off" />
+        </div>
+        <div class="mood-row" id="lib-filters">
+          <button type="button" class="chip active" data-lib="all">Tất cả</button>
+          <button type="button" class="chip" data-lib="liked">Yêu thích</button>
+          <button type="button" class="chip" data-lib="recent">Gần đây</button>
+        </div>
+
+        <button type="button" class="mochy-import-banner" id="lib-import-banner">
+          <div class="imp-icons">
+            <span class="imp-badge" style="background:#ff2d55">♪</span>
+            <span class="imp-badge" style="background:#111;border:1px solid rgba(255,255,255,.15)">❖</span>
+            <span class="imp-badge" style="background:#ff0033">▶</span>
+            <span class="imp-badge" style="background:#1ed760;color:#000">♫</span>
+          </div>
+          <strong>Nhập nhạc của bạn tại đây!</strong>
+          <span>Đồng bộ YouTube Music hoặc dán link playlist</span>
+        </button>
+
+        <div class="set-group-lbl">TẤT CẢ NHẠC</div>
+        <div class="mochy-stat-grid">
+          <div class="mochy-stat-card">
+            <span class="st-top"><i class="st-dot" style="background:#ff3b6b"></i>Yêu thích</span>
+            <strong id="stat-liked">0</strong>
+          </div>
+          <div class="mochy-stat-card">
+            <span class="st-top"><i class="st-dot" style="background:#ff0033"></i>YouTube</span>
+            <strong id="stat-recent">0</strong>
+          </div>
+          <div class="mochy-stat-card">
+            <span class="st-top"><i class="st-dot" style="background:#1ed760"></i>Đám mây</span>
+            <strong id="stat-cloud">0</strong>
+          </div>
+          <div class="mochy-stat-card">
+            <span class="st-top"><i class="st-dot" style="background:#38bdf8"></i>Hàng đợi</span>
+            <strong id="stat-queue">0</strong>
+          </div>
+        </div>
+
+        <h2 class="sec-title">Danh sách bài hát</h2>
         <div class="quick-list" id="liked-list"></div>
       </section>
 
@@ -404,10 +472,13 @@
       </div>
       <div class="mini-btns">
         <button class="m-icon" id="mini-like" aria-label="Yêu thích">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
         </button>
         <button class="m-icon play" id="mini-play" aria-label="Phát hoặc tạm dừng">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <button class="m-icon" id="mini-next" aria-label="Bài tiếp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="4 5 13 12 4 19 4 5"/><polygon points="13 5 22 12 13 19 13 5"/></svg>
         </button>
       </div>
       <div class="mini-prog"><div id="mini-prog-fill"></div></div>
@@ -438,22 +509,24 @@
       </button>
     </nav>
 
-    <!-- Full-Screen Now Playing Sheet (Luma Desktop Ambient + Split-Pane) -->
-    <div class="np-sheet" id="np-sheet" aria-hidden="true">
+    <!-- Full-Screen Now Playing Sheet (Mochy Music 8.5.x 4-Style Player: Main, Poster, iPod, Bedside) -->
+    <div class="np-sheet style-main" id="np-sheet" aria-hidden="true">
       <div class="np-bg" id="np-bg" aria-hidden="true"></div>
       <div class="np-top">
         <button class="icon-btn" id="np-close" aria-label="Thu gọn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="np-mode-tabs">
-          <button class="mode-pill active" id="mode-art">Bìa đĩa</button>
-          <button class="mode-pill" id="mode-lyrics">Lời bài hát</button>
-          <button class="mode-pill" id="mode-queue">Tiếp theo</button>
+        <div class="np-mode-tabs" id="np-style-tabs">
+          <button class="mode-pill active" data-style="main">Chính</button>
+          <button class="mode-pill" data-style="poster">Poster</button>
+          <button class="mode-pill" data-style="ipod">iPod</button>
+          <button class="mode-pill" data-style="bedside">Đồng hồ</button>
         </div>
         <button class="icon-btn" id="np-vinyl-toggle" title="Chế độ đĩa than" aria-label="Đĩa than">◎</button>
       </div>
 
-      <div class="np-layout">
+      <!-- Standard / Poster / Split-pane Layout -->
+      <div class="np-layout" id="np-layout">
         <div class="np-left">
           <div class="np-stage" id="np-stage">
             <div class="np-cover-wrap" id="np-cover-wrap">
@@ -464,12 +537,20 @@
 
           <div class="np-meta">
             <div class="np-meta-txt">
-              <strong id="np-title">Luma Midnight Beat</strong>
-              <span id="np-artist">Luma Studio</span>
+              <div class="np-title-row">
+                <strong id="np-title">Vùng Ký Ức</strong>
+                <span class="codec-badge">OPUS · 48.0 kHz</span>
+              </div>
+              <span id="np-artist">Chillies</span>
             </div>
-            <button class="icon-btn" id="np-like" aria-label="Yêu thích">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-            </button>
+            <div class="np-meta-btns">
+              <button class="icon-btn" id="np-like" aria-label="Yêu thích">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </button>
+              <button class="icon-btn" id="mode-queue" aria-label="Hàng đợi" title="Tiếp theo">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg>
+              </button>
+            </div>
           </div>
 
           <div class="np-seek">
@@ -482,26 +563,93 @@
 
           <div class="np-controls">
             <button class="ctrl-btn sm" id="btn-shuffle" aria-label="Trộn bài" title="Trộn bài">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
             </button>
-            <button class="ctrl-btn" id="btn-prev" aria-label="Bài trước">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="5" width="2.4" height="14" rx="1"/></svg>
+            <button class="ctrl-btn mochy-rw" id="btn-prev" aria-label="Bài trước">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 2 12 11 19 11 5"/><polygon points="20 5 11 12 20 19 20 5"/></svg>
             </button>
-            <button class="ctrl-play" id="btn-play" aria-label="Phát hoặc tạm dừng">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <button class="ctrl-play mochy-pp" id="btn-play" aria-label="Phát hoặc tạm dừng">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             </button>
-            <button class="ctrl-btn" id="btn-next" aria-label="Bài tiếp">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.6" y="5" width="2.4" height="14" rx="1"/></svg>
+            <button class="ctrl-btn mochy-ff" id="btn-next" aria-label="Bài tiếp">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="4 5 13 12 4 19 4 5"/><polygon points="13 5 22 12 13 19 13 5"/></svg>
             </button>
             <button class="ctrl-btn sm" id="btn-repeat" aria-label="Lặp lại 1 bài" title="Lặp lại 1 bài">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             </button>
+          </div>
+
+          <div class="np-vol-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+            <input type="range" id="np-volume" min="0" max="100" value="100" />
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+          </div>
+
+          <div class="np-bottom-pills">
+            <span class="np-chip-pill">Loa thiết bị</span>
+            <div class="np-chip-group">
+              <button type="button" class="np-chip-btn" id="mode-art" hidden>Bìa</button>
+              <button type="button" class="np-chip-btn active" id="mode-lyrics">Lời bài hát</button>
+              <button type="button" class="np-chip-btn" id="mode-queue-pill">Tiếp theo</button>
+            </div>
           </div>
         </div>
 
         <div class="np-right" id="np-right">
           <div class="np-lyrics" id="np-lyrics"></div>
           <div class="np-queue" id="np-queue" hidden></div>
+        </div>
+      </div>
+
+      <!-- Style 3: Authentic Mochy iPod Classic Click-Wheel -->
+      <div class="ipod-view" id="ipod-view" hidden>
+        <div class="ipod-body">
+          <div class="ipod-screen">
+            <div class="ipod-bar">
+              <span>Cover Flow</span>
+              <span class="ipod-bat"><i></i></span>
+            </div>
+            <div class="ipod-cover-stage">
+              <div class="ipod-art" id="ipod-art"></div>
+              <div class="ipod-meta">
+                <strong id="ipod-title">Vùng Ký Ức</strong>
+                <span id="ipod-artist">Chillies</span>
+              </div>
+            </div>
+          </div>
+          <div class="ipod-wheel">
+            <button type="button" class="iw-btn iw-menu" id="ipod-menu">MENU</button>
+            <button type="button" class="iw-btn iw-prev" id="ipod-prev">⏮</button>
+            <button type="button" class="iw-btn iw-next" id="ipod-next">⏭</button>
+            <button type="button" class="iw-btn iw-play" id="ipod-play">⏯</button>
+            <button type="button" class="iw-center" id="ipod-center" aria-label="Chọn"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Style 4: Authentic Mochy Bedside Night Clock Mode -->
+      <div class="bedside-view" id="bedside-view" hidden>
+        <div class="bed-left">
+          <div class="bed-art" id="bed-art"></div>
+          <div class="bed-meta">
+            <strong id="bed-title">Vùng Ký Ức</strong>
+            <span id="bed-artist">Chillies</span>
+          </div>
+          <div class="bed-ctrls">
+            <button type="button" id="bed-prev">⏮</button>
+            <button type="button" id="bed-play">▶</button>
+            <button type="button" id="bed-next">⏭</button>
+          </div>
+        </div>
+        <div class="bed-clock-wrap">
+          <svg class="bed-clock" viewBox="0 0 200 200" aria-label="Đồng hồ">
+            <g id="bed-ticks" stroke="rgba(255,255,255,0.42)" stroke-width="2"></g>
+            <line id="hand-h" x1="100" y1="100" x2="100" y2="54" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+            <line id="hand-m" x1="100" y1="100" x2="100" y2="34" stroke="#fff" stroke-width="3.5" stroke-linecap="round" />
+            <line id="hand-s" x1="100" y1="100" x2="100" y2="28" stroke="#ff3b6b" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="100" cy="100" r="4.5" fill="#fff" />
+          </svg>
+          <span class="bed-digital" id="bed-digital">00:00</span>
         </div>
       </div>
     </div>

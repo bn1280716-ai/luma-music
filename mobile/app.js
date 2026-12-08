@@ -273,12 +273,25 @@ function syncTrackUI(tr) {
   const mThumb = document.getElementById('mini-thumb');
   const nCov = document.getElementById('np-cover');
   const npBg = document.getElementById('np-bg');
+  const heroBg = document.getElementById('mochy-hero-bg');
+  const heroTitle = document.getElementById('hero-title');
+  const heroArtist = document.getElementById('hero-artist');
+  const ipodArt = document.getElementById('ipod-art');
+  const bedArt = document.getElementById('bed-art');
+  if (heroTitle) heroTitle.textContent = tr.title;
+  if (heroArtist) heroArtist.textContent = tr.artist;
+  ['ipod-title', 'bed-title'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.title; });
+  ['ipod-artist', 'bed-artist'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.artist; });
+
   if (tr.thumb) {
     mThumb.style.background = '#111';
     mThumb.innerHTML = `<img src="${tr.thumb}" alt="" />`;
     nCov.style.background = '#111';
     nCov.innerHTML = `<img src="${tr.thumb}" alt="" />`;
     if (npBg) npBg.style.backgroundImage = `url('${tr.thumb}')`;
+    if (heroBg) heroBg.style.backgroundImage = `url('${tr.thumb}')`;
+    if (ipodArt) ipodArt.innerHTML = `<img src="${tr.thumb}" alt="" />`;
+    if (bedArt) bedArt.innerHTML = `<img src="${tr.thumb}" alt="" />`;
   } else {
     mThumb.style.background = tr.grad || 'linear-gradient(135deg,#ff3b6b,#6366f1)';
     mThumb.textContent = tr.title[0] || 'L';
@@ -301,6 +314,8 @@ function updatePlayIcons() {
   const icon = playing ? PAUSE_SVG : PLAY_SVG;
   document.getElementById('mini-play').innerHTML = icon;
   document.getElementById('btn-play').innerHTML = icon;
+  const bedPlay = document.getElementById('bed-play');
+  if (bedPlay) bedPlay.textContent = playing ? '❚❚' : '▶';
   document.getElementById('np-cover').classList.toggle('paused', !playing);
 }
 
@@ -312,9 +327,14 @@ function updateModeUI() {
   sheet.classList.toggle('mode-side', !isArt);
   document.getElementById('np-lyrics').hidden = isQueue;
   document.getElementById('np-queue').hidden = !isQueue;
-  document.getElementById('mode-art').classList.toggle('active', isArt);
-  document.getElementById('mode-lyrics').classList.toggle('active', isLyrics || (isArt && window.innerWidth >= 560));
-  document.getElementById('mode-queue').classList.toggle('active', isQueue);
+  const mArt = document.getElementById('mode-art');
+  const mLyr = document.getElementById('mode-lyrics');
+  const mQue = document.getElementById('mode-queue');
+  const mQuePill = document.getElementById('mode-queue-pill');
+  if (mArt) mArt.classList.toggle('active', isArt);
+  if (mLyr) mLyr.classList.toggle('active', isLyrics || (isArt && window.innerWidth >= 560));
+  if (mQue) mQue.classList.toggle('active', isQueue);
+  if (mQuePill) mQuePill.classList.toggle('active', isQueue);
 }
 
 function renderTrackList(containerId, list) {
@@ -339,8 +359,33 @@ function renderTrackList(containerId, list) {
 function renderAllLists(mood = 'all') {
   const filtered = mood === 'all' ? DEMO_TRACKS : DEMO_TRACKS.filter((t) => t.mood === mood);
   renderTrackList('quick-list', filtered);
-  renderTrackList('liked-list', [...state.likedMap.values()]);
+  renderLibraryView();
   renderTrackList('search-results', state.searchResults);
+}
+
+let activeLibFilter = 'all';
+function renderLibraryView() {
+  const q = (document.getElementById('lib-search')?.value || '').trim().toLowerCase();
+  const likedArr = [...state.likedMap.values()];
+  let list = likedArr;
+  if (activeLibFilter === 'recent') list = recentTracks;
+  else if (activeLibFilter === 'all') {
+    const seen = new Set();
+    list = [...likedArr, ...recentTracks].filter((t) => { if (!t?.id || seen.has(t.id)) return false; seen.add(t.id); return true; });
+  }
+  if (q) list = list.filter((t) => (t.title || '').toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q));
+  renderTrackList('liked-list', list);
+
+  const lc = document.getElementById('liked-card-count');
+  const sl = document.getElementById('stat-liked');
+  const sr = document.getElementById('stat-recent');
+  const sc = document.getElementById('stat-cloud');
+  const sq = document.getElementById('stat-queue');
+  if (lc) lc.textContent = `${likedArr.length} bài hát`;
+  if (sl) sl.textContent = likedArr.length;
+  if (sr) sr.textContent = recentTracks.length;
+  if (sc) sc.textContent = localStorage.getItem('luma_auth') ? likedArr.length + recentTracks.length : 0;
+  if (sq) sq.textContent = state.queue.length;
 }
 
 async function tryEmbedFallback(tr) {
@@ -732,9 +777,102 @@ const togglePlay = () => {
   }
 };
 document.getElementById('mini-play').addEventListener('click', togglePlay);
+document.getElementById('mini-next')?.addEventListener('click', playNext);
 document.getElementById('btn-play').addEventListener('click', togglePlay);
 document.getElementById('btn-prev').addEventListener('click', playPrev);
 document.getElementById('btn-next').addEventListener('click', playNext);
+
+// Mochy Hero, Library, & 4-Style Player bindings
+document.getElementById('hero-play-btn')?.addEventListener('click', () => {
+  playFromQueue(state.queue, state.idx, true);
+});
+document.getElementById('hero-styles-btn')?.addEventListener('click', () => {
+  document.getElementById('np-sheet').classList.add('open');
+  applyPlayerStyle('poster');
+});
+document.getElementById('open-liked-card')?.addEventListener('click', () => {
+  document.querySelector('.tab[data-tab="library"]')?.click();
+});
+document.getElementById('lib-search')?.addEventListener('input', renderLibraryView);
+document.getElementById('lib-filters')?.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  document.querySelectorAll('#lib-filters .chip').forEach((x) => x.classList.remove('active'));
+  b.classList.add('active');
+  activeLibFilter = b.dataset.lib || 'all';
+  renderLibraryView();
+});
+document.getElementById('lib-import-banner')?.addEventListener('click', () => {
+  document.querySelector('.tab[data-tab="settings"]')?.click();
+  setTimeout(() => document.querySelector('.set-cat[data-cat="connections"]')?.click(), 60);
+});
+
+function applyPlayerStyle(style) {
+  const sheet = document.getElementById('np-sheet');
+  const layout = document.getElementById('np-layout');
+  const ipod = document.getElementById('ipod-view');
+  const bed = document.getElementById('bedside-view');
+  if (!sheet) return;
+  sheet.classList.remove('style-main', 'style-poster', 'style-ipod', 'style-bedside');
+  sheet.classList.add(`style-${style}`);
+  if (layout) layout.hidden = (style === 'ipod' || style === 'bedside');
+  if (ipod) ipod.hidden = style !== 'ipod';
+  if (bed) bed.hidden = style !== 'bedside';
+  document.querySelectorAll('#np-style-tabs .mode-pill').forEach((b) => b.classList.toggle('active', b.dataset.style === style));
+  state.prefs.playerStyle = style;
+  savePrefs();
+}
+document.querySelectorAll('#np-style-tabs .mode-pill').forEach((btn) =>
+  btn.addEventListener('click', () => applyPlayerStyle(btn.dataset.style))
+);
+document.getElementById('mode-queue-pill')?.addEventListener('click', () => {
+  state.mode = state.mode === 'queue' ? 'art' : 'queue';
+  renderTrackList('np-queue', state.queue);
+  updateModeUI();
+});
+document.getElementById('np-volume')?.addEventListener('input', (e) => {
+  const v = +e.target.value;
+  state.prefs.volume = v;
+  audio.volume = v / 100;
+  if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(v);
+  const sv = document.getElementById('set-volume');
+  if (sv) sv.value = v;
+  savePrefs();
+});
+document.getElementById('ipod-play')?.addEventListener('click', togglePlay);
+document.getElementById('ipod-center')?.addEventListener('click', togglePlay);
+document.getElementById('ipod-prev')?.addEventListener('click', playPrev);
+document.getElementById('ipod-next')?.addEventListener('click', playNext);
+document.getElementById('ipod-menu')?.addEventListener('click', () => applyPlayerStyle('main'));
+document.getElementById('bed-play')?.addEventListener('click', togglePlay);
+document.getElementById('bed-prev')?.addEventListener('click', playPrev);
+document.getElementById('bed-next')?.addEventListener('click', playNext);
+
+// Live Mochy Bedside Analog Clock
+(function initBedsideClock() {
+  const ticks = document.getElementById('bed-ticks');
+  if (ticks) {
+    let lines = '';
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6) * Math.PI / 180;
+      const major = i % 5 === 0;
+      const r1 = major ? 76 : 82, r2 = 90;
+      lines += `<line x1="${(100 + r1 * Math.sin(a)).toFixed(1)}" y1="${(100 - r1 * Math.cos(a)).toFixed(1)}" x2="${(100 + r2 * Math.sin(a)).toFixed(1)}" y2="${(100 - r2 * Math.cos(a)).toFixed(1)}" stroke-width="${major ? 2.6 : 1.2}" />`;
+    }
+    ticks.innerHTML = lines;
+  }
+  const tick = () => {
+    const d = new Date();
+    const h = d.getHours() % 12, m = d.getMinutes(), s = d.getSeconds();
+    const hh = document.getElementById('hand-h'), hm = document.getElementById('hand-m'), hs = document.getElementById('hand-s'), dig = document.getElementById('bed-digital');
+    if (hh) hh.setAttribute('transform', `rotate(${h * 30 + m * 0.5} 100 100)`);
+    if (hm) hm.setAttribute('transform', `rotate(${m * 6 + s * 0.1} 100 100)`);
+    if (hs) hs.setAttribute('transform', `rotate(${s * 6} 100 100)`);
+    if (dig) dig.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  };
+  tick();
+  setInterval(tick, 1000);
+})();
 
 const toggleLike = () => {
   const tr = currentTrack();
@@ -751,9 +889,9 @@ document.getElementById('np-like').addEventListener('click', toggleLike);
 // Now Playing Sheet
 document.getElementById('mini-open').addEventListener('click', () => document.getElementById('np-sheet').classList.add('open'));
 document.getElementById('np-close').addEventListener('click', () => document.getElementById('np-sheet').classList.remove('open'));
-document.getElementById('mode-art').addEventListener('click', () => { state.mode = 'art'; updateModeUI(); });
-document.getElementById('mode-lyrics').addEventListener('click', () => { state.mode = 'lyrics'; updateModeUI(); });
-document.getElementById('mode-queue').addEventListener('click', () => { state.mode = 'queue'; renderTrackList('np-queue', state.queue); updateModeUI(); });
+document.getElementById('mode-art')?.addEventListener('click', () => { state.mode = 'art'; updateModeUI(); });
+document.getElementById('mode-lyrics')?.addEventListener('click', () => { state.mode = state.mode === 'lyrics' ? 'art' : 'lyrics'; updateModeUI(); });
+document.getElementById('mode-queue')?.addEventListener('click', () => { state.mode = state.mode === 'queue' ? 'art' : 'queue'; renderTrackList('np-queue', state.queue); updateModeUI(); });
 document.getElementById('np-vinyl-toggle').addEventListener('click', () => {
   state.vinyl = !state.vinyl;
   document.getElementById('np-cover').classList.toggle('vinyl', state.vinyl);
@@ -1276,4 +1414,5 @@ initSettings();
 syncTrackUI(DEMO_TRACKS[0]);
 fetchSyncedLyrics(DEMO_TRACKS[0]);
 renderAllLists();
+if (state.prefs.playerStyle) applyPlayerStyle(state.prefs.playerStyle);
 hydrateHomeFeed();

@@ -1,4 +1,4 @@
-const CACHE = 'luma-mobile-v24';
+const CACHE = 'luma-mobile-v25';
 const ASSETS = [
   './',
   './index.html',
