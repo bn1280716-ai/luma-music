@@ -225,14 +225,18 @@ async function fetchSyncedLyrics(track) {
 }
 
 function renderLyricsList(tr) {
-  const lyrEl = document.getElementById('np-lyrics');
-  lyrEl.innerHTML = (tr.lyrics || []).map((l, i) => `<div class="l-line" data-i="${i}" data-t="${l.t}">${l.text}</div>`).join('');
-  lyrEl.querySelectorAll('.l-line').forEach((line) => {
-    line.addEventListener('click', () => {
-      const t = parseFloat(line.dataset.t);
-      if (!isFinite(t)) return;
-      if (tr.ytId && ytPlayer && typeof ytPlayer.seekTo === 'function') ytPlayer.seekTo(t, true);
-      else if (audio.duration) audio.currentTime = t;
+  const html = (tr.lyrics || []).map((l, i) => `<div class="l-line" data-i="${i}" data-t="${l.t}">${l.text}</div>`).join('');
+  ['np-lyrics', 'zv-lyrics-inline'].forEach((id) => {
+    const lyrEl = document.getElementById(id);
+    if (!lyrEl) return;
+    lyrEl.innerHTML = html;
+    lyrEl.querySelectorAll('.l-line').forEach((line) => {
+      line.addEventListener('click', () => {
+        const t = parseFloat(line.dataset.t);
+        if (!isFinite(t)) return;
+        if (tr.ytId && ytPlayer && typeof ytPlayer.seekTo === 'function') ytPlayer.seekTo(t, true);
+        else if (audio.duration) audio.currentTime = t;
+      });
     });
   });
 }
@@ -280,8 +284,9 @@ function syncTrackUI(tr) {
   const bedArt = document.getElementById('bed-art');
   if (heroTitle) heroTitle.textContent = tr.title;
   if (heroArtist) heroArtist.textContent = tr.artist;
-  ['ipod-title', 'bed-title'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.title; });
-  ['ipod-artist', 'bed-artist'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.artist; });
+  ['ipod-title', 'bed-title', 'zv-title'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.title; });
+  ['ipod-artist', 'bed-artist', 'zv-artist'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.artist; });
+  const zvLbl = document.getElementById('zv-label');
 
   if (tr.thumb) {
     mThumb.style.background = '#111';
@@ -292,6 +297,7 @@ function syncTrackUI(tr) {
     if (heroBg) heroBg.style.backgroundImage = `url('${tr.thumb}')`;
     if (ipodArt) ipodArt.innerHTML = `<img src="${tr.thumb}" alt="" />`;
     if (bedArt) bedArt.innerHTML = `<img src="${tr.thumb}" alt="" />`;
+    if (zvLbl) zvLbl.innerHTML = `<img src="${tr.thumb}" alt="" />`;
   } else {
     mThumb.style.background = tr.grad || 'linear-gradient(135deg,#ff3b6b,#6366f1)';
     mThumb.textContent = tr.title[0] || 'L';
@@ -303,6 +309,7 @@ function syncTrackUI(tr) {
   const isLiked = state.likedMap.has(tr.id);
   document.getElementById('mini-like').classList.toggle('liked', isLiked);
   document.getElementById('np-like').classList.toggle('liked', isLiked);
+  document.getElementById('zv-like')?.classList.toggle('liked', isLiked);
 
   renderLyricsList(tr);
   renderTrackList('np-queue', state.queue);
@@ -314,9 +321,12 @@ function updatePlayIcons() {
   const icon = playing ? PAUSE_SVG : PLAY_SVG;
   document.getElementById('mini-play').innerHTML = icon;
   document.getElementById('btn-play').innerHTML = icon;
+  const zvPlay = document.getElementById('zv-play');
+  if (zvPlay) zvPlay.innerHTML = icon;
   const bedPlay = document.getElementById('bed-play');
   if (bedPlay) bedPlay.textContent = playing ? '❚❚' : '▶';
   document.getElementById('np-cover').classList.toggle('paused', !playing);
+  document.getElementById('zv-record')?.classList.toggle('paused', !playing);
 }
 
 function updateModeUI() {
@@ -786,7 +796,7 @@ document.getElementById('hero-play-btn')?.addEventListener('click', () => {
 });
 document.getElementById('hero-styles-btn')?.addEventListener('click', () => {
   document.getElementById('np-sheet').classList.add('open');
-  applyPlayerStyle('poster');
+  applyPlayerStyle('vinyl');
 });
 document.getElementById('open-liked-card')?.addEventListener('click', () => {
   document.querySelector('.tab[data-tab="library"]')?.click();
@@ -807,19 +817,124 @@ document.getElementById('lib-import-banner')?.addEventListener('click', () => {
 
 function applyPlayerStyle(style) {
   const sheet = document.getElementById('np-sheet');
+  const vinyl = document.getElementById('zyx-vinyl-view');
   const layout = document.getElementById('np-layout');
   const ipod = document.getElementById('ipod-view');
   const bed = document.getElementById('bedside-view');
   if (!sheet) return;
-  sheet.classList.remove('style-main', 'style-poster', 'style-ipod', 'style-bedside');
+  sheet.classList.remove('style-vinyl', 'style-main', 'style-poster', 'style-ipod', 'style-bedside');
   sheet.classList.add(`style-${style}`);
-  if (layout) layout.hidden = (style === 'ipod' || style === 'bedside');
+  if (vinyl) vinyl.hidden = style !== 'vinyl';
+  if (layout) layout.hidden = style !== 'main' && style !== 'poster';
   if (ipod) ipod.hidden = style !== 'ipod';
   if (bed) bed.hidden = style !== 'bedside';
   document.querySelectorAll('#np-style-tabs .mode-pill').forEach((b) => b.classList.toggle('active', b.dataset.style === style));
   state.prefs.playerStyle = style;
   savePrefs();
 }
+document.getElementById('zv-play')?.addEventListener('click', togglePlay);
+document.getElementById('zv-prev')?.addEventListener('click', playPrev);
+document.getElementById('zv-next')?.addEventListener('click', playNext);
+document.getElementById('zv-like')?.addEventListener('click', toggleLike);
+document.getElementById('zv-btn-shuffle')?.addEventListener('click', () => document.getElementById('btn-shuffle')?.click());
+document.getElementById('zv-btn-repeat')?.addEventListener('click', () => {
+  document.getElementById('btn-repeat')?.click();
+  document.getElementById('zv-btn-repeat')?.classList.toggle('active', state.prefs.repeat);
+});
+document.getElementById('zv-btn-lyrics')?.addEventListener('click', (e) => {
+  const box = document.getElementById('zv-lyrics-inline');
+  if (box) { box.classList.toggle('open'); e.currentTarget.classList.toggle('active', box.classList.contains('open')); }
+});
+document.getElementById('zv-btn-queue')?.addEventListener('click', () => {
+  applyPlayerStyle('main');
+  state.mode = 'queue';
+  renderTrackList('np-queue', state.queue);
+  updateModeUI();
+});
+document.getElementById('zv-vol')?.addEventListener('input', (e) => {
+  const v = +e.target.value;
+  state.prefs.volume = v;
+  audio.volume = v / 100;
+  if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(v);
+  savePrefs();
+});
+document.getElementById('zv-arc-svg')?.addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const tr = currentTrack();
+  if (tr.ytId && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+    const d = ytPlayer.getDuration();
+    if (d > 0) ytPlayer.seekTo(frac * d, true);
+  } else if (audio.duration) {
+    audio.currentTime = frac * audio.duration;
+  }
+});
+
+// ZYX Live Ambient Canvas (Smoke, Sakura, Snow, Aurora, Rain, Starry)
+const LIVE_MODES = ['smoke', 'sakura', 'snow', 'aurora', 'rain', 'starry', 'off'];
+let liveMode = localStorage.getItem('luma_live_fx') || 'smoke';
+document.getElementById('zv-live-theme')?.addEventListener('click', () => {
+  liveMode = LIVE_MODES[(LIVE_MODES.indexOf(liveMode) + 1) % LIVE_MODES.length];
+  localStorage.setItem('luma_live_fx', liveMode);
+});
+(function initAmbientCanvas() {
+  const cv = document.getElementById('ambient-canvas');
+  if (!cv || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0;
+  const resize = () => { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; };
+  resize();
+  window.addEventListener('resize', resize);
+  const pts = Array.from({ length: 36 }, () => ({
+    x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.4,
+    vx: (Math.random() - 0.5) * 0.0012, vy: 0.0008 + Math.random() * 0.0022, a: Math.random() * 6.28,
+  }));
+  let t = 0;
+  const draw = () => {
+    requestAnimationFrame(draw);
+    if (document.hidden) return;
+    ctx.clearRect(0, 0, W, H);
+    if (liveMode === 'off') return;
+    t += 0.008;
+    if (liveMode === 'smoke' || liveMode === 'aurora') {
+      const cols = liveMode === 'aurora'
+        ? ['rgba(56,189,248,0.14)', 'rgba(168,85,247,0.13)', 'rgba(16,185,129,0.12)']
+        : ['rgba(229,179,163,0.11)', 'rgba(140,88,78,0.10)', 'rgba(255,59,107,0.08)'];
+      cols.forEach((c, i) => {
+        const cx = W * (0.25 + 0.5 * Math.sin(t * (0.5 + i * 0.2) + i * 2));
+        const cy = H * (0.28 + 0.32 * Math.cos(t * (0.4 + i * 0.15) + i));
+        const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.52);
+        g.addColorStop(0, c); g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      });
+      return;
+    }
+    pts.forEach((p) => {
+      p.a += 0.02;
+      if (liveMode === 'starry') {
+        ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.55 * Math.abs(Math.sin(p.a))})`;
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r * 1.4, 0, 6.28); ctx.fill();
+        return;
+      }
+      p.y += liveMode === 'rain' ? p.vy * 4.5 : p.vy;
+      p.x += liveMode === 'rain' ? -0.0018 : Math.sin(p.a) * 0.0008 + p.vx;
+      if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+      if (p.x < -0.05) p.x = 1.05;
+      if (p.x > 1.05) p.x = -0.05;
+      if (liveMode === 'rain') {
+        ctx.strokeStyle = 'rgba(147,197,253,0.28)'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(p.x * W, p.y * H); ctx.lineTo(p.x * W - 4, p.y * H + 16); ctx.stroke();
+      } else if (liveMode === 'sakura') {
+        ctx.fillStyle = 'rgba(251,182,206,0.58)';
+        ctx.beginPath(); ctx.ellipse(p.x * W, p.y * H, p.r * 3.5, p.r * 1.9, p.a, 0, 6.28); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.52)';
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r * 2, 0, 6.28); ctx.fill();
+      }
+    });
+  };
+  draw();
+})();
 document.querySelectorAll('#np-style-tabs .mode-pill').forEach((btn) =>
   btn.addEventListener('click', () => applyPlayerStyle(btn.dataset.style))
 );
@@ -937,17 +1052,36 @@ setInterval(() => {
   document.getElementById('mini-prog-fill').style.width = `${pct}%`;
   document.getElementById('t-cur').textContent = fmt(cur);
   document.getElementById('t-dur').textContent = fmt(dur);
+  const zvCur = document.getElementById('zv-t-cur');
+  const zvDur = document.getElementById('zv-t-dur');
+  const zvFill = document.getElementById('zv-arc-fill');
+  const zvDot = document.getElementById('zv-arc-dot');
+  if (zvCur) zvCur.textContent = fmt(cur);
+  if (zvDur) zvDur.textContent = fmt(dur);
+  if (zvFill && zvDot) {
+    const f = Math.max(0, Math.min(1, pct / 100));
+    const len = zvFill.getTotalLength ? zvFill.getTotalLength() : 320;
+    zvFill.style.strokeDasharray = `${len}`;
+    zvFill.style.strokeDashoffset = `${len * (1 - f)}`;
+    const x = (1 - f) * (1 - f) * 28 + 2 * (1 - f) * f * 180 + f * f * 332;
+    const y = (1 - f) * (1 - f) * 18 + 2 * (1 - f) * f * 112 + f * f * 18;
+    zvDot.setAttribute('cx', x.toFixed(1));
+    zvDot.setAttribute('cy', y.toFixed(1));
+  }
 
   if (tr.lyrics && tr.lyrics.length) {
     let active = 0;
     tr.lyrics.forEach((l, i) => { if (cur >= l.t) active = i; });
-    const lines = document.querySelectorAll('#np-lyrics .l-line');
-    lines.forEach((el, i) => {
-      const wasActive = el.classList.contains('active');
-      el.classList.toggle('active', i === active);
-      if (i === active && !wasActive && !document.getElementById('np-lyrics').hidden) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+    ['np-lyrics', 'zv-lyrics-inline'].forEach((id) => {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.querySelectorAll('.l-line').forEach((el, i) => {
+        const wasActive = el.classList.contains('active');
+        el.classList.toggle('active', i === active);
+        if (i === active && !wasActive && !box.hidden) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
     });
   }
 }, 250);
@@ -1412,5 +1546,5 @@ initSettings();
 syncTrackUI(DEMO_TRACKS[0]);
 fetchSyncedLyrics(DEMO_TRACKS[0]);
 renderAllLists();
-if (state.prefs.playerStyle) applyPlayerStyle(state.prefs.playerStyle);
+applyPlayerStyle(state.prefs.playerStyle || 'vinyl');
 hydrateHomeFeed();

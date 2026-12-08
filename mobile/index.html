@@ -15,6 +15,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
     <!-- Top Header -->
     <header class="top-bar">
       <div class="brand">
@@ -517,16 +518,90 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="np-mode-tabs" id="np-style-tabs">
-          <button class="mode-pill active" data-style="main">Chính</button>
-          <button class="mode-pill" data-style="poster">Poster</button>
+          <button class="mode-pill active" data-style="vinyl">Vinyl</button>
+          <button class="mode-pill" data-style="main">Chính</button>
           <button class="mode-pill" data-style="ipod">iPod</button>
           <button class="mode-pill" data-style="bedside">Đêm</button>
         </div>
         <button class="icon-btn" id="np-vinyl-toggle" title="Chế độ đĩa than" aria-label="Đĩa than">◎</button>
       </div>
 
-      <!-- Standard / Poster / Split-pane Layout -->
-      <div class="np-layout" id="np-layout">
+      <!-- Style 0 (Default): ZYX Signature Vinyl Record + Curved Arc Player -->
+      <div class="zyx-vinyl-view" id="zyx-vinyl-view">
+        <div class="zv-disc-zone">
+          <div class="zv-disc-wrap">
+            <div class="zv-record" id="zv-record">
+              <div class="zv-grooves"></div>
+              <div class="zv-label" id="zv-label"></div>
+              <div class="zv-spindle"></div>
+            </div>
+            <svg class="zv-arc-svg" id="zv-arc-svg" viewBox="0 0 360 120" aria-label="Tiến trình bài hát">
+              <path id="zv-arc-track" d="M 28 18 Q 180 112 332 18" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round" />
+              <path id="zv-arc-fill" d="M 28 18 Q 180 112 332 18" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" />
+              <circle id="zv-arc-dot" cx="28" cy="18" r="6.5" fill="#fff" />
+              <text id="zv-t-cur" x="28" y="42" fill="rgba(255,255,255,0.72)" font-size="11" font-weight="600">0:00</text>
+              <text id="zv-t-dur" x="332" y="42" text-anchor="end" fill="rgba(255,255,255,0.72)" font-size="11" font-weight="600">0:00</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="zv-body">
+          <div class="zv-side-rail">
+            <button type="button" class="zv-rail-btn" id="zv-btn-lyrics" title="Lời bài hát">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+            <button type="button" class="zv-rail-btn" id="zv-btn-queue" title="Tiếp theo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+            </button>
+            <button type="button" class="zv-rail-btn" id="zv-btn-shuffle" title="Trộn bài">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </button>
+            <button type="button" class="zv-rail-btn" id="zv-btn-repeat" title="Lặp lại">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+          </div>
+
+          <div class="zv-center">
+            <div class="zv-meta">
+              <span id="zv-artist">Chillies</span>
+              <strong id="zv-title">Vùng Ký Ức</strong>
+            </div>
+
+            <div class="zv-lyrics-inline" id="zv-lyrics-inline"></div>
+
+            <div class="zv-action-pill">
+              <button type="button" id="zv-like" aria-label="Yêu thích">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </button>
+              <i class="zv-div"></i>
+              <button type="button" id="zv-live-theme" title="Đổi hiệu ứng nền">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+              </button>
+            </div>
+
+            <div class="zv-transport">
+              <button type="button" class="zv-skip" id="zv-prev" aria-label="Bài trước">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 2 12 11 19 11 5"/><polygon points="20 5 11 12 20 19 20 5"/></svg>
+              </button>
+              <button type="button" class="zv-play" id="zv-play" aria-label="Phát hoặc tạm dừng">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <button type="button" class="zv-skip" id="zv-next" aria-label="Bài tiếp">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="4 5 13 12 4 19 4 5"/><polygon points="13 5 22 12 13 19 13 5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="zv-vol-rail">
+            <span>+</span>
+            <input type="range" id="zv-vol" min="0" max="100" value="100" orient="vertical" />
+            <span>−</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standard / Split-pane Layout -->
+      <div class="np-layout" id="np-layout" hidden>
         <div class="np-left">
           <div class="np-stage" id="np-stage">
             <div class="np-cover-wrap" id="np-cover-wrap">
