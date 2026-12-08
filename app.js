@@ -106,6 +106,20 @@ function initDownloads() {
       }
     });
   });
+
+  // Auto-point Android APK & iOS IPA links to the newest luma-app GitHub Release
+  fetch('https://api.github.com/repos/bn1280716-ai/luma-app/releases?per_page=1')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list) => {
+      const assets = list?.[0]?.assets;
+      if (!Array.isArray(assets)) return;
+      const byName = Object.fromEntries(assets.map((a) => [a.name, a.browser_download_url]));
+      document.querySelectorAll('a[href*="/luma-app/releases/download/"]').forEach((a) => {
+        const name = a.href.split('/').pop();
+        if (name && byName[name]) a.href = byName[name];
+      });
+    })
+    .catch(() => {});
 }
 
 // Theme Switcher (Hero Dock + Gallery Grid)
