@@ -835,7 +835,7 @@ function applyPlayerStyle(style) {
 document.getElementById('zv-play')?.addEventListener('click', togglePlay);
 document.getElementById('zv-prev')?.addEventListener('click', playPrev);
 document.getElementById('zv-next')?.addEventListener('click', playNext);
-document.getElementById('zv-like')?.addEventListener('click', toggleLike);
+document.getElementById('zv-like')?.addEventListener('click', () => toggleLike());
 document.getElementById('zv-btn-shuffle')?.addEventListener('click', () => document.getElementById('btn-shuffle')?.click());
 document.getElementById('zv-btn-repeat')?.addEventListener('click', () => {
   document.getElementById('btn-repeat')?.click();
