@@ -287,6 +287,7 @@ function syncTrackUI(tr) {
   ['ipod-title', 'bed-title', 'zv-title'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.title; });
   ['ipod-artist', 'bed-artist', 'zv-artist'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = tr.artist; });
   const zvLbl = document.getElementById('zv-label');
+  const zpBanner = document.getElementById('zp-banner');
 
   if (tr.thumb) {
     mThumb.style.background = '#111';
@@ -298,6 +299,7 @@ function syncTrackUI(tr) {
     if (ipodArt) ipodArt.innerHTML = `<img src="${tr.thumb}" alt="" />`;
     if (bedArt) bedArt.innerHTML = `<img src="${tr.thumb}" alt="" />`;
     if (zvLbl) zvLbl.innerHTML = `<img src="${tr.thumb}" alt="" />`;
+    if (zpBanner) zpBanner.style.backgroundImage = `url('${tr.thumb}')`;
   } else {
     mThumb.style.background = tr.grad || 'linear-gradient(135deg,#ff3b6b,#6366f1)';
     mThumb.textContent = tr.title[0] || 'L';
@@ -872,10 +874,76 @@ document.getElementById('zv-arc-svg')?.addEventListener('click', (e) => {
 
 // ZYX Live Ambient Canvas (Smoke, Sakura, Snow, Aurora, Rain, Starry)
 const LIVE_MODES = ['smoke', 'sakura', 'snow', 'aurora', 'rain', 'starry', 'off'];
+const LIVE_NAMES = { smoke: 'Khói', sakura: 'Hoa anh đào', snow: 'Tuyết rơi', aurora: 'Cực quang', rain: 'Mưa đêm', starry: 'Sao đêm', off: 'Tắt' };
 let liveMode = localStorage.getItem('luma_live_fx') || 'smoke';
-document.getElementById('zv-live-theme')?.addEventListener('click', () => {
-  liveMode = LIVE_MODES[(LIVE_MODES.indexOf(liveMode) + 1) % LIVE_MODES.length];
+function setLiveFx(m) {
+  liveMode = LIVE_MODES.includes(m) ? m : 'smoke';
   localStorage.setItem('luma_live_fx', liveMode);
+  const st = document.getElementById('fx-status');
+  if (st) st.textContent = `Đang bật: ${LIVE_NAMES[liveMode] || liveMode}`;
+  document.querySelectorAll('#set-live-fx .s-chip').forEach((b) => b.classList.toggle('active', b.dataset.fx === liveMode));
+}
+document.getElementById('zv-live-theme')?.addEventListener('click', () => {
+  setLiveFx(LIVE_MODES[(LIVE_MODES.indexOf(liveMode) + 1) % LIVE_MODES.length]);
+});
+document.querySelectorAll('#set-live-fx .s-chip').forEach((b) =>
+  b.addEventListener('click', () => setLiveFx(b.dataset.fx))
+);
+setLiveFx(liveMode);
+
+// ZYX UI Style (Dark / ZYX Pop / Light) + Profile Name + Sleep Timer
+function applyUiStyle(v) {
+  document.body.classList.remove('ui-pop', 'ui-light');
+  if (v === 'pop') document.body.classList.add('ui-pop');
+  else if (v === 'light') document.body.classList.add('ui-light');
+  state.prefs.uiStyle = v;
+  savePrefs();
+}
+applyUiStyle(state.prefs.uiStyle || 'dark');
+document.querySelectorAll('#set-ui-style button').forEach((b) => {
+  b.classList.toggle('active', b.dataset.val === (state.prefs.uiStyle || 'dark'));
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#set-ui-style button').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    applyUiStyle(b.dataset.val);
+  });
+});
+
+const zpNameEl = document.getElementById('zp-display-name');
+if (zpNameEl) zpNameEl.textContent = localStorage.getItem('luma_profile_name') || 'Luma Listener';
+document.getElementById('zp-edit-name')?.addEventListener('click', () => {
+  const cur = localStorage.getItem('luma_profile_name') || 'Luma Listener';
+  const next = prompt('Nhập tên hiển thị của bạn:', cur);
+  if (next && next.trim()) {
+    localStorage.setItem('luma_profile_name', next.trim());
+    if (zpNameEl) zpNameEl.textContent = next.trim();
+  }
+});
+
+let sleepTimerId = 0, sleepEndAt = 0;
+function setSleepTimer(mins) {
+  clearInterval(sleepTimerId);
+  const st = document.getElementById('sleep-status');
+  if (!mins) { sleepEndAt = 0; if (st) st.textContent = 'Đang tắt'; return; }
+  sleepEndAt = Date.now() + mins * 60000;
+  const upd = () => {
+    const rem = Math.max(0, Math.ceil((sleepEndAt - Date.now()) / 60000));
+    if (st) st.textContent = rem > 0 ? `Tự tắt sau ${rem} phút` : 'Đã dừng nhạc theo hẹn giờ';
+    if (Date.now() >= sleepEndAt) {
+      clearInterval(sleepTimerId);
+      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+      audio.pause();
+    }
+  };
+  upd();
+  sleepTimerId = setInterval(upd, 15000);
+}
+document.querySelectorAll('#set-sleep button').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#set-sleep button').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    setSleepTimer(+b.dataset.val);
+  });
 });
 (function initAmbientCanvas() {
   const cv = document.getElementById('ambient-canvas');
