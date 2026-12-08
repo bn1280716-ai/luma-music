@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
     <title>Luma</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
@@ -23,13 +23,27 @@
         flex: 1;
       }
     </style>
-  <link rel="icon" href="/luma-music/mobile/favicon.ico"/></head>
+  <link rel="icon" href="/luma-music/mobile/favicon.ico"/>    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Luma" />
+    <meta name="theme-color" content="#050b11" />
+    <link rel="manifest" href="/luma-music/mobile/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/luma-music/mobile/apple-touch-icon.png" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/luma-music/mobile/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf" />
+    <style>
+      @font-face { font-family: 'ionicons'; src: url('/luma-music/mobile/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf') format('truetype'); font-display: swap; }
+      @font-face { font-family: 'Ionicons'; src: url('/luma-music/mobile/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf') format('truetype'); font-display: swap; }
+      @font-face { font-family: 'material-community'; src: url('/luma-music/mobile/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.6e435534bd35da5fef04168860a9b8fa.ttf') format('truetype'); font-display: swap; }
+      @font-face { font-family: 'MaterialCommunityIcons'; src: url('/luma-music/mobile/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.6e435534bd35da5fef04168860a9b8fa.ttf') format('truetype'); font-display: swap; }
+    </style>
+  </head>
 
   <body>
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/luma-music/mobile/_expo/static/js/web/index-63290c51cae445b8077742ae13d2fdc3.js" defer></script>
+  <script src="/luma-music/mobile/_expo/static/js/web/index-4be2d6ebe2826b077c3be8c76e7d71c6.js" defer></script>
 </body>
 </html>
+
