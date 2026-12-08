@@ -1180,7 +1180,11 @@ installBtn.addEventListener('click', async () => {
   installBtn.hidden = true;
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!reloaded) { reloaded = true; location.reload(); }
+  });
+  navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
 }
 
 // Desktop-style Settings 4-group category drill-down & bindings

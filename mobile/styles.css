@@ -1159,7 +1159,7 @@ body.ui-pop .tab.active {
 }
 body.ui-pop .tab { color: #222 !important; }
 body.ui-pop .tab.active svg { stroke: #111 !important; filter: none !important; }
-body.ui-pop .m-icon, body.ui-pop .zp-avatar { color: #111 !important; border-color: #111 !important; }
+body.ui-pop .m-icon, body.ui-pop .zp-avatar, body.ui-pop .st-top { color: #111 !important; border-color: #111 !important; }
 body.ui-pop .zp-banner { border: 2.5px solid #111 !important; box-shadow: 4px 4px 0 #111; }
 body.ui-pop .set-cat, body.ui-pop .set-row { border-bottom-color: rgba(0,0,0,0.14); }
 body.ui-pop .cat-ic { background: #ede9fe; color: #111; border: 1.5px solid #111; }
