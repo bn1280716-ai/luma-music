@@ -1,30 +1,14 @@
-const CACHE='luma-mobile-v33';
-const ASSETS=['./index.html','./styles.css?v=33','./app.js?v=33','./manifest.webmanifest',
-  ...['cassette','mochy','cat','eclipse','eq','headphones','prism','red'].map(n=>'./assets/icons/luma-'+n+'.png'),
-  './assets/icons/luma-icon.svg'];
-const urls=new Set(ASSETS.map(p=>new URL(p,self.registration.scope).href));
-self.addEventListener('install',event=>event.waitUntil((async()=>{
-  await (await caches.open(CACHE)).addAll(ASSETS);
-  await self.skipWaiting();
-})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  const old=(await caches.keys()).filter(k=>/^luma-mobile-v\d+$/.test(k)&&k!==CACHE);
-  await Promise.all(old.map(k=>caches.delete(k)));
-  await self.clients.claim();
-})()));
-self.addEventListener('fetch',event=>{
-  const req=event.request;
-  if(req.method!=='GET'||req.headers.has('range'))return;
-  const nav=req.mode==='navigate'&&req.url.startsWith(self.registration.scope);
-  if(!urls.has(req.url)&&!nav)return;
-  event.respondWith((async()=>{
-    const cache=await caches.open(CACHE);
-    try{
-      const response=await fetch(req);
-      if(response.status===200&&urls.has(req.url))await cache.put(req,response.clone()).catch(()=>{});
-      return response;
-    }catch{
-      return await cache.match(nav?'./index.html':req)||Response.error();
-    }
-  })());
+const cacheName="luma-expo-130-4a7b";
+const files=["./index.html","./manifest.webmanifest","./_expo/static/js/web/index-4a7b647a258dc90bb884eec44fb9e835.js","./apple-touch-icon.png","./icon-512.png"];
+self.addEventListener("install",e=>e.waitUntil((async()=>{await (await caches.open(cacheName)).addAll(files);await self.skipWaiting()})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(/^luma-mobile-v\d+$/.test(key))await caches.delete(key);await self.clients.claim()})()));
+self.addEventListener("fetch",e=>{
+ const r=e.request,url=new URL(r.url);
+ if(r.method!=="GET"||!r.url.startsWith(self.registration.scope)||r.headers.has("range"))return;
+ const rel=url.pathname.slice(new URL(self.registration.scope).pathname.length);
+ const nav=r.mode==="navigate"&&(!rel||rel==="index.html");
+ if(!nav&&!rel.startsWith("assets/")&&!rel.startsWith("_expo/")&&!files.includes("./"+rel))return;
+ e.respondWith((async()=>{const cache=await caches.open(cacheName),key=nav?"./index.html":r;
+ try{const res=await fetch(r);if(res.status===200)await cache.put(key,res.clone()).catch(()=>{});return res}
+ catch{return await cache.match(key)||Response.error()}})());
 });

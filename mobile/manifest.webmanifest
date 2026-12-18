@@ -1,16 +1,23 @@
-{
-  "name": "Luma Mobile",
+﻿{
+  "id": "/luma-music/mobile/",
+  "name": "Luma",
   "short_name": "Luma",
-  "description": "Trình nghe nhạc & Karaoke di động cho iOS và Android.",
-  "start_url": "./index.html",
+  "description": "Nghe YouTube Music, lời bài hát đồng bộ và giao diện tinh gọn trên PC & điện thoại.",
+  "start_url": "/luma-music/mobile/",
+  "scope": "/luma-music/mobile/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#07070a",
-  "theme_color": "#07070a",
+  "background_color": "#050b11",
+  "theme_color": "#050b11",
   "icons": [
     {
-      "src": "assets/icons/luma-cassette.png",
+      "src": "/luma-music/mobile/icon-512.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/luma-music/mobile/apple-touch-icon.png",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any maskable"
     }
